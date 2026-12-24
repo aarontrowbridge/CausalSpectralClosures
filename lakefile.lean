@@ -1,0 +1,15 @@
+import Lake
+open Lake DSL
+
+package «CausalSpectralClosures» where
+  leanOptions := #[
+    ⟨`pp.unicode.fun, true⟩,
+    ⟨`autoImplicit, false⟩
+  ]
+
+require mathlib from git
+  "https://github.com/leanprover-community/mathlib4.git" @ "v4.37.1"
+
+@[default_target]
+lean_lib «CausalSpectralClosures» where
+  roots := #[`CausalSpectralClosures]

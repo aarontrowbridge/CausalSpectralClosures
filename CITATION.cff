@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: "CausalSpectralClosures"
+message: "If you use this Lean 4 library in your research, please cite it using these metadata."
+type: software
+authors:
+  - family-names: "Trowbridge"
+    given-names: "Aaron"
+version: "0.1.0"
+date-released: "2026-12-24"
+license-url: "https://polyformproject.org/licenses/noncommercial/1.0.0"
+repository-code: "https://github.com/aarontrowbridge/CausalSpectralClosures"
+keywords:
+  - "Lean 4"
+  - "Mathlib"
+  - "Herglotz-Nevanlinna functions"
+  - "causal spectral closures"
+  - "Osterwalder-Schrader reflection positivity"
+  - "open quantum systems"
+  - "quantum gravity"
+  - "formal verification"
+abstract: >-
+  Shared Lean 4 / Mathlib foundational library formalizing 26 core theorems
+  of Causal Spectral Closures across open quantum impurity dynamics and
+  4D causal quantum gravity, including Herglotz-Nevanlinna unitarity windows,
+  ghost-free causal pseudomode representations, constructive Banach cone
+  contractions, BQP/complexity dualities, and Osterwalder-Schrader reflection
+  positivity.

@@ -1,0 +1,28 @@
+name: Lean CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build CausalSpectralClosures and verify axioms
+        uses: leanprover/lean-action@v1
+        with:
+          build-args: ""
+          test: false
+
+      - name: Run axiom audit
+        run: |
+          lake env lean Audit.lean | tee audit.log
+          if grep -q "sorryAx" audit.log; then
+            echo "ERROR: sorryAx detected in axiom audit!"
+            exit 1
+          fi
