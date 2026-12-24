@@ -23,7 +23,7 @@ $$
 
 - **Exact window:** $`0 < \eta < 2 \iff 0 < a \equiv 1 - \eta/2 < 1`$ (unitarity, UV-finite decoherence, and polylogarithmic BQP pseudomode rank $`M = \mathcal{O}(a^{-1}\log(T/\varepsilon))`$).
 - **Ghost freedom:** $`\mathrm{Im} D_M(z) \ne 0`$ for $`\mathrm{Im} z \ne 0`$ across every finite $M$-mode closure.
-- **Constructive closure:** global $1/a^2$-Lipschitz Banach contraction, all-$n$-point Osterwalder–Schrader (OS) reflection positivity, uniform LVE resolvent bounds $`\lVert (1 - i\sqrt{\lambda} a)^{-1} \rVert \le 1`$, and infinite-dimensional Mathlib `Measure.infinitePi` + `withDensity` interacting measures.
+- **Constructive closure:** global $1/a^2$-Lipschitz Banach contraction, $n$-point Osterwalder–Schrader (OS) reflection positivity for all $n$, uniform LVE resolvent bounds $`\lVert (1 - i\sqrt{\lambda} a)^{-1} \rVert \le 1`$, and infinite-dimensional Mathlib `Measure.infinitePi` + `withDensity` interacting measures.
 
 ---
 
@@ -35,7 +35,7 @@ $$
 | [`Pseudomodes.lean`](CausalSpectralClosures/Pseudomodes.lean) | 7 | Zero-ghost pseudomodes, derivative-truncation ghost no-go, covariant coercivity, Wetterich cone invariance, CQ Schur/Bhattacharyya bounds. |
 | [`Contraction.lean`](CausalSpectralClosures/Contraction.lean) | 5 | Cone Banach fixed points, UV-tail rate $`\Lambda^{-(1-\eta/2)}`$, global $1/a^2$-Lipschitz bound, coupled RG shooting, $`\mathcal{O}(\log(1/\varepsilon))`$ DMFT/FRG complexity. |
 | [`ComplexityDuality.lean`](CausalSpectralClosures/ComplexityDuality.lean) | 3 | Gravity–Impurity isomorphism ($`0 < \eta < 2 \iff 0 < a < 1`$), BQP rank & CPTP contractivity, Herglotz-cliff cure, Python's Lunch dichotomy. |
-| [`ReflectionPositivity.lean`](CausalSpectralClosures/ReflectionPositivity.lean) | 8 | Herglotz OS RP vs. Stelle & IDG violations, all-$n$ Gram positivity, LVE contraction, $S_4^{\mathrm{conn}} \ne 0$, Mathlib `gaussianReal`/`Measure.pi`/`Measure.infinitePi` + `withDensity` Sobolev measures. |
+| [`ReflectionPositivity.lean`](CausalSpectralClosures/ReflectionPositivity.lean) | 8 | Herglotz OS RP vs. Stelle & IDG violations, $n$-point Gram positivity for all $n$, LVE contraction, $S_4^{\mathrm{conn}} \ne 0$, Mathlib `gaussianReal`/`Measure.pi`/`Measure.infinitePi` + `withDensity` Sobolev measures. |
 
 Root re-export: [`CausalSpectralClosures.lean`](CausalSpectralClosures.lean) · Automated axiom audit: [`Audit.lean`](Audit.lean).
 
