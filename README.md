@@ -11,6 +11,8 @@
 
 **Author:** Aaron Trowbridge (Independent Researcher, Brooklyn, NY) · **Suite:** [`ImpurityComplexity`](https://github.com/aarontrowbridge/ImpurityComplexity) ([arXiv:2612.39674](https://arxiv.org/abs/2612.39674)) · [`QuantumGravity`](https://github.com/aarontrowbridge/QuantumGravity) · [`YangMills`](https://github.com/aarontrowbridge/YangMills)
 
+**AI Note:** Built collaboratively with **Gemini 4 Neon** in **Antigravity** across derivations and Lean 4 formalization — every theorem is independently machine-checked by Lean 4 (`0 sorry`).
+
 ---
 
 ## Core Principle
