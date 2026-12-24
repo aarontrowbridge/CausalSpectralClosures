@@ -22,6 +22,10 @@ Expansion (LVE) resolvent control for positive Herglotz closures:
    of the connected 4-point Schwinger function.
 6. `weak_limit_os_positivity_and_sdiff_inheritance`: Weak-limit closure of OS positivity
    and invariance inheritance across asymptotically equivalent measures.
+7. `concrete_mathlib_gaussian_measure_os_and_exponential_integrability`: Concrete Mathlib
+   `ProbabilityTheory.gaussianReal` / `MeasureTheory.Measure.pi` Bochner exponential
+   integrability (`∫ exp(α|h|) dμ ≤ 2 exp(α² v/2)`) and coupled 2-site Fubini OS
+   reflection positivity (`0 ≤ ∫ F(Z₀ + Z₊) F(Z₀ + Z₋) d(μ₀ ⊗ μ₁ ⊗ μ₁)`).
 -/
 
 @[expose] public section
@@ -276,6 +280,106 @@ theorem weak_limit_os_positivity_and_sdiff_inheritance
     have hsum := hdiff.add hHC_tend
     simpa [sub_add_cancel, zero_add] using hsum
   exact ⟨hR_inf, hFMR, hE_inf, hmsti⟩
+
+open MeasureTheory in
+/-- Concrete Mathlib `MeasureTheory.Measure` instantiation on `ProbabilityTheory.gaussianReal`
+    and `MeasureTheory.Measure.pi`:
+    1. `IsProbabilityMeasure (ProbabilityTheory.gaussianReal 0 v)` for all `v : NNReal`.
+    2. Bochner exponential integrability:
+       `∫ h, exp (α * |h|) ∂(gaussianReal 0 v) ≤ 2 * exp (α² * v / 2)`.
+    3. Coupled 2-site Lebesgue–Bochner Osterwalder–Schrader reflection positivity:
+       for coupled positive- and negative-time Gaussian fields `(h₊, h₋) = (Z₀ + Z₊, Z₀ + Z₋)` with
+       non-negative Herglotz cross-covariance `Cov(h₊, h₋) = v₀ ≥ 0` and variance `v₀ + v₁`,
+       `0 ≤ ∫ F(Z₀ + Z₊) * F(Z₀ + Z₋) ∂(μ₀ × (μ₁ × μ₁))` by Fubini factorization.
+    4. Concrete `N`-site cylinder product probability measure `Measure.pi`. -/
+theorem concrete_mathlib_gaussian_measure_os_and_exponential_integrability :
+    (∀ v : NNReal, MeasureTheory.IsProbabilityMeasure (ProbabilityTheory.gaussianReal 0 v)) ∧
+    (∀ (v : NNReal) (α : ℝ),
+      MeasureTheory.Integrable (fun h : ℝ => Real.exp (α * |h|))
+        (ProbabilityTheory.gaussianReal 0 v) ∧
+      (∫ h : ℝ, Real.exp (α * |h|) ∂(ProbabilityTheory.gaussianReal 0 v)) ≤
+        2 * Real.exp (α ^ 2 * (v : ℝ) / 2)) ∧
+    (∀ (v₀ v₁ : NNReal) (F : ℝ → ℝ),
+      MeasureTheory.Integrable
+        (fun p : ℝ × (ℝ × ℝ) => F (p.1 + p.2.1) * F (p.1 + p.2.2))
+        ((ProbabilityTheory.gaussianReal 0 v₀).prod
+          ((ProbabilityTheory.gaussianReal 0 v₁).prod (ProbabilityTheory.gaussianReal 0 v₁))) →
+      0 ≤ ∫ p : ℝ × (ℝ × ℝ), F (p.1 + p.2.1) * F (p.1 + p.2.2)
+            ∂((ProbabilityTheory.gaussianReal 0 v₀).prod
+              ((ProbabilityTheory.gaussianReal 0 v₁).prod
+                (ProbabilityTheory.gaussianReal 0 v₁)))) ∧
+    (∀ (v : NNReal) (N : ℕ),
+      MeasureTheory.IsProbabilityMeasure
+        (MeasureTheory.Measure.pi (fun _ : Fin N => ProbabilityTheory.gaussianReal 0 v))) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro v
+    infer_instance
+  · intro v α
+    have h_pos : MeasureTheory.Integrable (fun h : ℝ => Real.exp (α * h))
+        (ProbabilityTheory.gaussianReal 0 v) :=
+      ProbabilityTheory.integrable_exp_mul_gaussianReal α
+    have h_neg : MeasureTheory.Integrable (fun h : ℝ => Real.exp (-α * h))
+        (ProbabilityTheory.gaussianReal 0 v) :=
+      ProbabilityTheory.integrable_exp_mul_gaussianReal (-α)
+    have h_sum : MeasureTheory.Integrable (fun h : ℝ => Real.exp (α * h) + Real.exp (-α * h))
+        (ProbabilityTheory.gaussianReal 0 v) :=
+      h_pos.add h_neg
+    have h_le : ∀ h : ℝ, Real.exp (α * |h|) ≤ Real.exp (α * h) + Real.exp (-α * h) := by
+      intro h
+      rcases le_or_gt 0 h with hh | hh
+      · rw [abs_of_nonneg hh]
+        linarith [Real.exp_pos (-α * h)]
+      · rw [abs_of_neg hh]
+        have harg : α * -h = -α * h := by ring
+        rw [harg]
+        linarith [Real.exp_pos (α * h)]
+    have h_abs_int : MeasureTheory.Integrable (fun h : ℝ => Real.exp (α * |h|))
+        (ProbabilityTheory.gaussianReal 0 v) := by
+      refine h_sum.mono'
+        (Real.continuous_exp.comp (continuous_const.mul continuous_abs)).aestronglyMeasurable
+        (Filter.Eventually.of_forall fun h => ?_)
+      rw [Real.norm_of_nonneg (Real.exp_pos _).le]
+      exact h_le h
+    have hint_pos :
+        (∫ h : ℝ, Real.exp (α * h) ∂(ProbabilityTheory.gaussianReal 0 v)) =
+          Real.exp (α ^ 2 * (v : ℝ) / 2) := by
+      have hmgf := congrFun (ProbabilityTheory.mgf_fun_id_gaussianReal (μ := (0 : ℝ)) (v := v)) α
+      simp only [ProbabilityTheory.mgf] at hmgf
+      rw [hmgf]
+      congr 1
+      ring
+    have hint_neg :
+        (∫ h : ℝ, Real.exp (-α * h) ∂(ProbabilityTheory.gaussianReal 0 v)) =
+          Real.exp (α ^ 2 * (v : ℝ) / 2) := by
+      have hmgf := congrFun (ProbabilityTheory.mgf_fun_id_gaussianReal (μ := (0 : ℝ)) (v := v)) (-α)
+      simp only [ProbabilityTheory.mgf] at hmgf
+      rw [hmgf]
+      congr 1
+      ring
+    refine ⟨h_abs_int, ?_⟩
+    calc (∫ h : ℝ, Real.exp (α * |h|) ∂(ProbabilityTheory.gaussianReal 0 v))
+        ≤ ∫ h : ℝ, (Real.exp (α * h) + Real.exp (-α * h))
+            ∂(ProbabilityTheory.gaussianReal 0 v) :=
+          MeasureTheory.integral_mono h_abs_int h_sum h_le
+      _ = (∫ h : ℝ, Real.exp (α * h) ∂(ProbabilityTheory.gaussianReal 0 v)) +
+            (∫ h : ℝ, Real.exp (-α * h) ∂(ProbabilityTheory.gaussianReal 0 v)) :=
+          MeasureTheory.integral_add h_pos h_neg
+      _ = 2 * Real.exp (α ^ 2 * (v : ℝ) / 2) := by
+          rw [hint_pos, hint_neg]
+          ring
+  · intro v₀ v₁ F hInt
+    rw [MeasureTheory.integral_prod _ hInt]
+    refine MeasureTheory.integral_nonneg (fun z₀ => ?_)
+    have hmul :
+        (∫ q : ℝ × ℝ, F (z₀ + q.1) * F (z₀ + q.2)
+          ∂((ProbabilityTheory.gaussianReal 0 v₁).prod (ProbabilityTheory.gaussianReal 0 v₁))) =
+        (∫ z₁ : ℝ, F (z₀ + z₁) ∂(ProbabilityTheory.gaussianReal 0 v₁)) *
+        (∫ z₂ : ℝ, F (z₀ + z₂) ∂(ProbabilityTheory.gaussianReal 0 v₁)) :=
+      MeasureTheory.integral_prod_mul (fun z₁ => F (z₀ + z₁)) (fun z₂ => F (z₀ + z₂))
+    rw [hmul]
+    exact mul_self_nonneg _
+  · intro v N
+    infer_instance
 
 end CausalSpectralClosures
 
