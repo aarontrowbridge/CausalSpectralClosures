@@ -57,3 +57,7 @@ open CausalSpectralClosures
 -- 8. RicciAndOSCore (2 theorems)
 #print axioms tri_domain_ricci_curvature_ir_fate_trichotomy
 #print axioms universal_m_channel_schur_os_rp_and_completed_hilbert_core
+
+-- 9. YMImpurityBridge (2 theorems)
+#print axioms ym_colored_oehme_zimmermann_cptp_nogo_and_gapped_physical_superexp_tails
+#print axioms ym_large_nc_narrow_glueball_bqp_threshold_and_tri_domain_complexity_trichotomy

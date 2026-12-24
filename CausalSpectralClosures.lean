@@ -8,12 +8,13 @@ public import CausalSpectralClosures.ReflectionPositivity
 public import CausalSpectralClosures.SectorialBridge
 public import CausalSpectralClosures.VolterraStability
 public import CausalSpectralClosures.RicciAndOSCore
+public import CausalSpectralClosures.YMImpurityBridge
 
 /-!
 # Causal Spectral Closures: Shared Lean 4 / Mathlib Core
 
-Root module re-exporting all 34 machine-checked foundational theorems of the
-`CausalSpectralClosures` framework across eight submodules:
+Root module re-exporting all 36 machine-checked foundational theorems of the
+`CausalSpectralClosures` framework across nine submodules:
 
 1. `CausalSpectralClosures.HerglotzCone` — Positivity obstructions, exact Herglotz unitarity
    windows (`0 ≤ η < 2` / `0 < η < 2`), dispersion convergence, and dynamical dimensional reduction.
@@ -37,4 +38,8 @@ Root module re-exporting all 34 machine-checked foundational theorems of the
 8. `CausalSpectralClosures.RicciAndOSCore` — Tri-domain Ricci curvature IR-fate trichotomy
    (`Ric < 0`, `Ric = 0`, `Ric > 0`), universal `M`-channel Schur-product OS reflection positivity,
    and canonical completed Mathlib Hilbert space GNS reconstruction `UniformSpace.Completion (V ⧸ N)`.
+9. `CausalSpectralClosures.YMImpurityBridge` — Colored single-gluon Oehme–Zimmermann CPTP no-go,
+   confined physical mass-gap superexponential excitation tails `e^{-Ω(K ln K)}`, large-`N_c`
+   narrow-glueball `prop:boson_hard(c)` smoothness-breaking threshold, and tri-domain complexity
+   trichotomy unifying 4D QG, 4D YM, and quantum impurity models.
 -/
