@@ -26,6 +26,11 @@ Expansion (LVE) resolvent control for positive Herglotz closures:
    `ProbabilityTheory.gaussianReal` / `MeasureTheory.Measure.pi` Bochner exponential
    integrability (`∫ exp(α|h|) dμ ≤ 2 exp(α² v/2)`) and coupled 2-site Fubini OS
    reflection positivity (`0 ≤ ∫ F(Z₀ + Z₊) F(Z₀ + Z₋) d(μ₀ ⊗ μ₁ ⊗ μ₁)`).
+8. `infinite_dim_mathlib_interacting_gaussian_sobolev_os_measure`: Genuine infinite-dimensional
+   Borel probability measures on `ℕ → ℝ` via Mathlib's `Measure.infinitePi` and
+   `Measure.withDensity`, with a.e. weighted Sobolev `H^{-s}` support via Tonelli,
+   unconditional interacting partition function bounds `0 < Z ≤ 1 < ⊤`, and interacting
+   infinite-dimensional coupled Fubini OS reflection positivity.
 -/
 
 @[expose] public section
@@ -380,6 +385,242 @@ theorem concrete_mathlib_gaussian_measure_os_and_exponential_integrability :
     exact mul_self_nonneg _
   · intro v N
     infer_instance
+
+open MeasureTheory in
+/-- **Infinite-Dimensional Mathlib Interacting Gaussian Sobolev & OS Measure**:
+Constructs genuine infinite-dimensional Borel probability measures on `ℕ → ℝ` using Mathlib's
+`MeasureTheory.Measure.infinitePi` and `MeasureTheory.Measure.withDensity`:
+1. **Concrete infinite-dimensional Gaussian probability measure**: For any mode-variance sequence
+   `v : ℕ → NNReal`, `μG := Measure.infinitePi (fun n => gaussianReal 0 (v n))` is a Borel
+   probability measure on `ℕ → ℝ`.
+2. **Almost-everywhere 4D Sobolev `H^{-s}` support via Tonelli (`lintegral_tsum`)**: For any
+   non-negative Sobolev weights `w : ℕ → ℝ` with `∑' n, ENNReal.ofReal (w n * v n) < ⊤`,
+   the Sobolev squared-norm `x ↦ ∑' n, ENNReal.ofReal (w n * (x n)^2)` has finite `μG`-expectation
+   and is therefore finite `μG`-almost everywhere.
+3. **Concrete interacting non-Gaussian Borel probability measure (`Measure.withDensity`)**: For
+   any measurable non-negative interaction `V : (ℕ → ℝ) → ℝ`, the Boltzmann weight
+   `wV x := ENNReal.ofReal (Real.exp (-V x))` has strictly positive finite partition function
+   `0 < Z ≤ 1 < ⊤` unconditionally, `μ_int := Z⁻¹ • μG.withDensity wV` is a Borel probability
+   measure on `ℕ → ℝ`, and `μ_int` inherits `μ_int`-a.e. Sobolev finiteness via `μ_int ≪ μG`.
+4. **Interacting infinite-dimensional coupled Fubini OS Reflection Positivity**: On the product
+   space `(ℕ → ℝ) × ((ℕ → ℝ) × (ℕ → ℝ))` equipped with `μ₀.prod (μ₁.prod μ₁)` (boundary-slice
+   and positive- and negative-time half-space infinite-dimensional Gaussian fields), any bounded
+   measurable observable `F` and non-negative measurable boundary and half-space interactions
+   `V₀, V₊` satisfy exact reflection positivity
+   `0 ≤ ∫ (F p.1 p.2.1 * F p.1 p.2.2) * exp(-(V₀ p.1 + V₊ p.1 p.2.1 + V₊ p.1 p.2.2))`. -/
+theorem infinite_dim_mathlib_interacting_gaussian_sobolev_os_measure :
+    (∀ (v : ℕ → NNReal),
+      MeasureTheory.IsProbabilityMeasure
+        (MeasureTheory.Measure.infinitePi
+          (fun n : ℕ => ProbabilityTheory.gaussianReal 0 (v n)))) ∧
+    (∀ (v : ℕ → NNReal) (w : ℕ → ℝ),
+      (∀ n : ℕ, 0 ≤ w n) →
+      (∑' n : ℕ, ENNReal.ofReal (w n * (v n : ℝ))) < ⊤ →
+      let μG : MeasureTheory.Measure (ℕ → ℝ) :=
+        MeasureTheory.Measure.infinitePi (fun n : ℕ => ProbabilityTheory.gaussianReal 0 (v n))
+      (∫⁻ x : ℕ → ℝ, (∑' n : ℕ, ENNReal.ofReal (w n * (x n) ^ 2)) ∂μG) < ⊤ ∧
+      (∀ᵐ x ∂μG, (∑' n : ℕ, ENNReal.ofReal (w n * (x n) ^ 2)) < ⊤)) ∧
+    (∀ (v : ℕ → NNReal) (w : ℕ → ℝ) (V : (ℕ → ℝ) → ℝ),
+      (∀ n : ℕ, 0 ≤ w n) →
+      (∑' n : ℕ, ENNReal.ofReal (w n * (v n : ℝ))) < ⊤ →
+      Measurable V →
+      (∀ x : ℕ → ℝ, 0 ≤ V x) →
+      let μG : MeasureTheory.Measure (ℕ → ℝ) :=
+        MeasureTheory.Measure.infinitePi (fun n : ℕ => ProbabilityTheory.gaussianReal 0 (v n))
+      let wV : (ℕ → ℝ) → ENNReal := fun x => ENNReal.ofReal (Real.exp (-V x))
+      let Z : ENNReal := ∫⁻ x, wV x ∂μG
+      let μ_int : MeasureTheory.Measure (ℕ → ℝ) := Z⁻¹ • μG.withDensity wV
+      0 < Z ∧ Z ≤ 1 ∧ Z < ⊤ ∧
+      MeasureTheory.IsProbabilityMeasure μ_int ∧
+      (∀ᵐ x ∂μ_int, (∑' n : ℕ, ENNReal.ofReal (w n * (x n) ^ 2)) < ⊤)) ∧
+    (∀ (v₀ v₁ : ℕ → NNReal)
+      (F : (ℕ → ℝ) → (ℕ → ℝ) → ℝ) (C_F : ℝ)
+      (V₀ : (ℕ → ℝ) → ℝ) (Vpos : (ℕ → ℝ) → (ℕ → ℝ) → ℝ),
+      0 ≤ C_F →
+      Measurable (Function.uncurry F) →
+      (∀ z₀ z₁, |F z₀ z₁| ≤ C_F) →
+      Measurable V₀ →
+      (∀ z₀, 0 ≤ V₀ z₀) →
+      Measurable (Function.uncurry Vpos) →
+      (∀ z₀ z₁, 0 ≤ Vpos z₀ z₁) →
+      let μ₀ : MeasureTheory.Measure (ℕ → ℝ) :=
+        MeasureTheory.Measure.infinitePi (fun n : ℕ => ProbabilityTheory.gaussianReal 0 (v₀ n))
+      let μ₁ : MeasureTheory.Measure (ℕ → ℝ) :=
+        MeasureTheory.Measure.infinitePi (fun n : ℕ => ProbabilityTheory.gaussianReal 0 (v₁ n))
+      0 ≤ ∫ p : (ℕ → ℝ) × ((ℕ → ℝ) × (ℕ → ℝ)),
+            (F p.1 p.2.1 * F p.1 p.2.2) *
+            Real.exp (-(V₀ p.1 + Vpos p.1 p.2.1 + Vpos p.1 p.2.2))
+          ∂(μ₀.prod (μ₁.prod μ₁))) := by
+  have h_sobolev :
+      ∀ (v : ℕ → NNReal) (w : ℕ → ℝ),
+        (∀ n : ℕ, 0 ≤ w n) →
+        (∑' n : ℕ, ENNReal.ofReal (w n * (v n : ℝ))) < ⊤ →
+        let μG : MeasureTheory.Measure (ℕ → ℝ) :=
+          MeasureTheory.Measure.infinitePi (fun n : ℕ => ProbabilityTheory.gaussianReal 0 (v n))
+        (∫⁻ x : ℕ → ℝ, (∑' n : ℕ, ENNReal.ofReal (w n * (x n) ^ 2)) ∂μG) < ⊤ ∧
+        (∀ᵐ x ∂μG, (∑' n : ℕ, ENNReal.ofReal (w n * (x n) ^ 2)) < ⊤) := by
+    intro v w hw hsum
+    dsimp only
+    set μG : MeasureTheory.Measure (ℕ → ℝ) :=
+      MeasureTheory.Measure.infinitePi (fun n : ℕ => ProbabilityTheory.gaussianReal 0 (v n))
+    have hmeas_term : ∀ n : ℕ,
+        Measurable (fun x : ℕ → ℝ => ENNReal.ofReal (w n * (x n) ^ 2)) := by
+      intro n
+      have heval : Measurable (fun x : ℕ → ℝ => x n) := measurable_pi_apply n
+      exact ENNReal.measurable_ofReal.comp (measurable_const.mul (heval.pow_const 2))
+    have hlint_term : ∀ n : ℕ,
+        (∫⁻ x : ℕ → ℝ, ENNReal.ofReal (w n * (x n) ^ 2) ∂μG) =
+          ENNReal.ofReal (w n * (v n : ℝ)) := by
+      intro n
+      have hfactor :
+          (fun x : ℕ → ℝ => ENNReal.ofReal (w n * (x n) ^ 2)) =
+            fun x => ENNReal.ofReal (w n) * ENNReal.ofReal ((x n) ^ 2) := by
+        ext x
+        exact ENNReal.ofReal_mul (hw n)
+      have hsq_meas : Measurable (fun x : ℕ → ℝ => ENNReal.ofReal ((x n) ^ 2)) :=
+        ENNReal.measurable_ofReal.comp ((measurable_pi_apply n).pow_const 2)
+      rw [hfactor, MeasureTheory.lintegral_const_mul (ENNReal.ofReal (w n)) hsq_meas]
+      have hmp := measurePreserving_eval_infinitePi
+        (fun k : ℕ => ProbabilityTheory.gaussianReal 0 (v k)) n
+      have hcomp :
+          (∫⁻ x : ℕ → ℝ, ENNReal.ofReal ((x n) ^ 2) ∂μG) =
+            ∫⁻ t : ℝ, ENNReal.ofReal (t ^ 2) ∂(ProbabilityTheory.gaussianReal 0 (v n)) := by
+        simpa [μG, Function.comp_def] using
+          hmp.lintegral_comp (ENNReal.measurable_ofReal.comp (measurable_id.pow_const 2))
+      rw [hcomp]
+      have hint_sq : MeasureTheory.Integrable (fun t : ℝ => t ^ 2)
+          (ProbabilityTheory.gaussianReal 0 (v n)) := by
+        simpa using (ProbabilityTheory.memLp_id_gaussianReal (μ := 0) (v := v n) 2).integrable_sq
+      have h_int_val :
+          (∫ t : ℝ, t ^ 2 ∂(ProbabilityTheory.gaussianReal 0 (v n))) = (v n : ℝ) := by
+        have hv := ProbabilityTheory.variance_id_gaussianReal (μ := 0) (v := v n)
+        rw [ProbabilityTheory.variance_eq_integral measurable_id.aemeasurable] at hv
+        simpa [ProbabilityTheory.integral_id_gaussianReal] using hv
+      rw [← MeasureTheory.ofReal_integral_eq_lintegral_ofReal hint_sq
+        (Filter.Eventually.of_forall fun t => sq_nonneg t), h_int_val,
+        ← ENNReal.ofReal_mul (hw n)]
+    have h_eq :
+        (∫⁻ x : ℕ → ℝ, (∑' n : ℕ, ENNReal.ofReal (w n * (x n) ^ 2)) ∂μG) =
+          ∑' n : ℕ, ENNReal.ofReal (w n * (v n : ℝ)) := by
+      rw [MeasureTheory.lintegral_tsum (fun n => (hmeas_term n).aemeasurable)]
+      congr 1
+      ext n
+      exact hlint_term n
+    have hlt : (∫⁻ x : ℕ → ℝ, (∑' n : ℕ, ENNReal.ofReal (w n * (x n) ^ 2)) ∂μG) < ⊤ := by
+      rw [h_eq]
+      exact hsum
+    refine ⟨hlt, ?_⟩
+    exact MeasureTheory.ae_lt_top (Measurable.tsum hmeas_term) hlt.ne
+  refine ⟨?_, h_sobolev, ?_, ?_⟩
+  · intro v
+    infer_instance
+  · intro v w V hw hsum hVm hVnn
+    dsimp only
+    set μG : MeasureTheory.Measure (ℕ → ℝ) :=
+      MeasureTheory.Measure.infinitePi (fun n : ℕ => ProbabilityTheory.gaussianReal 0 (v n))
+    set wV : (ℕ → ℝ) → ENNReal := fun x => ENNReal.ofReal (Real.exp (-V x))
+    set Z : ENNReal := ∫⁻ x, wV x ∂μG
+    set μ_int : MeasureTheory.Measure (ℕ → ℝ) := Z⁻¹ • μG.withDensity wV
+    have hwV_meas : Measurable wV :=
+      ENNReal.measurable_ofReal.comp (Real.continuous_exp.measurable.comp hVm.neg)
+    have hZ_pos : 0 < Z := by
+      rw [MeasureTheory.lintegral_pos_iff_support hwV_meas]
+      have hsupp : Function.support wV = Set.univ := by
+        ext x
+        simp only [Function.mem_support, Set.mem_univ, iff_true, wV]
+        exact (ENNReal.ofReal_pos.mpr (Real.exp_pos _)).ne'
+      rw [hsupp, MeasureTheory.measure_univ]
+      exact zero_lt_one
+    have hZ_le : Z ≤ 1 := by
+      calc Z = ∫⁻ x, wV x ∂μG := rfl
+        _ ≤ ∫⁻ _ : ℕ → ℝ, (1 : ENNReal) ∂μG := by
+            refine MeasureTheory.lintegral_mono (fun x => ?_)
+            have hexp : Real.exp (-V x) ≤ 1 := Real.exp_le_one_iff.mpr (neg_nonpos.mpr (hVnn x))
+            simpa [wV] using ENNReal.ofReal_le_ofReal hexp
+        _ = 1 := by simp [MeasureTheory.lintegral_const, MeasureTheory.measure_univ]
+    have hZ_lt_top : Z < ⊤ := lt_of_le_of_lt hZ_le ENNReal.one_lt_top
+    have hProb_int : MeasureTheory.IsProbabilityMeasure μ_int := by
+      refine ⟨?_⟩
+      change (Z⁻¹ • μG.withDensity wV) Set.univ = 1
+      rw [smul_apply, smul_eq_mul,
+        MeasureTheory.withDensity_apply _ MeasurableSet.univ,
+        MeasureTheory.Measure.restrict_univ]
+      exact ENNReal.inv_mul_cancel hZ_pos.ne' hZ_lt_top.ne
+    have h_ac : μ_int ≪ μG := by
+      refine MeasureTheory.Measure.AbsolutelyContinuous.mk (fun s _ hs => ?_)
+      have hwd : (μG.withDensity wV) s = 0 :=
+        MeasureTheory.withDensity_absolutelyContinuous μG wV hs
+      simp [μ_int, hwd]
+    have h_ae_G : ∀ᵐ x ∂μG, (∑' n : ℕ, ENNReal.ofReal (w n * (x n) ^ 2)) < ⊤ :=
+      (h_sobolev v w hw hsum).2
+    have h_ae_int : ∀ᵐ x ∂μ_int, (∑' n : ℕ, ENNReal.ofReal (w n * (x n) ^ 2)) < ⊤ :=
+      h_ac.ae_le h_ae_G
+    exact ⟨hZ_pos, hZ_le, hZ_lt_top, hProb_int, h_ae_int⟩
+  · intro v₀ v₁ F C_F V₀ Vpos hCF hFm hFbd hV₀m hV₀nn hVpos_m hVpos_nn
+    dsimp only
+    set μ₀ : MeasureTheory.Measure (ℕ → ℝ) :=
+      MeasureTheory.Measure.infinitePi (fun n : ℕ => ProbabilityTheory.gaussianReal 0 (v₀ n))
+    set μ₁ : MeasureTheory.Measure (ℕ → ℝ) :=
+      MeasureTheory.Measure.infinitePi (fun n : ℕ => ProbabilityTheory.gaussianReal 0 (v₁ n))
+    let G : (ℕ → ℝ) × ((ℕ → ℝ) × (ℕ → ℝ)) → ℝ := fun p =>
+      (F p.1 p.2.1 * F p.1 p.2.2) *
+        Real.exp (-(V₀ p.1 + Vpos p.1 p.2.1 + Vpos p.1 p.2.2))
+    have hproj1 : Measurable (fun p : (ℕ → ℝ) × ((ℕ → ℝ) × (ℕ → ℝ)) => (p.1, p.2.1)) :=
+      measurable_fst.prodMk (measurable_fst.comp measurable_snd)
+    have hproj2 : Measurable (fun p : (ℕ → ℝ) × ((ℕ → ℝ) × (ℕ → ℝ)) => (p.1, p.2.2)) :=
+      measurable_fst.prodMk (measurable_snd.comp measurable_snd)
+    have hG_meas : Measurable G := by
+      have hF1 : Measurable (fun p : (ℕ → ℝ) × ((ℕ → ℝ) × (ℕ → ℝ)) => F p.1 p.2.1) :=
+        hFm.comp hproj1
+      have hF2 : Measurable (fun p : (ℕ → ℝ) × ((ℕ → ℝ) × (ℕ → ℝ)) => F p.1 p.2.2) :=
+        hFm.comp hproj2
+      have hV0 : Measurable (fun p : (ℕ → ℝ) × ((ℕ → ℝ) × (ℕ → ℝ)) => V₀ p.1) :=
+        hV₀m.comp measurable_fst
+      have hVp1 : Measurable (fun p : (ℕ → ℝ) × ((ℕ → ℝ) × (ℕ → ℝ)) => Vpos p.1 p.2.1) :=
+        hVpos_m.comp hproj1
+      have hVp2 : Measurable (fun p : (ℕ → ℝ) × ((ℕ → ℝ) × (ℕ → ℝ)) => Vpos p.1 p.2.2) :=
+        hVpos_m.comp hproj2
+      exact (hF1.mul hF2).mul (Real.continuous_exp.measurable.comp ((hV0.add hVp1).add hVp2).neg)
+    have hG_int : MeasureTheory.Integrable G (μ₀.prod (μ₁.prod μ₁)) := by
+      refine (MeasureTheory.integrable_const (C_F ^ 2)).mono' hG_meas.aestronglyMeasurable
+        (Filter.Eventually.of_forall fun p => ?_)
+      have hexp_le : Real.exp (-(V₀ p.1 + Vpos p.1 p.2.1 + Vpos p.1 p.2.2)) ≤ 1 := by
+        apply Real.exp_le_one_iff.mpr
+        linarith [hV₀nn p.1, hVpos_nn p.1 p.2.1, hVpos_nn p.1 p.2.2]
+      have hnorm : ‖G p‖ =
+          |F p.1 p.2.1| * |F p.1 p.2.2| *
+            Real.exp (-(V₀ p.1 + Vpos p.1 p.2.1 + Vpos p.1 p.2.2)) := by
+        simp only [G, Real.norm_eq_abs, abs_mul, abs_of_pos (Real.exp_pos _)]
+      rw [hnorm]
+      have h1 : |F p.1 p.2.1| * |F p.1 p.2.2| ≤ C_F * C_F :=
+        mul_le_mul (hFbd p.1 p.2.1) (hFbd p.1 p.2.2) (abs_nonneg _) hCF
+      calc |F p.1 p.2.1| * |F p.1 p.2.2| *
+              Real.exp (-(V₀ p.1 + Vpos p.1 p.2.1 + Vpos p.1 p.2.2))
+          ≤ (C_F * C_F) * 1 :=
+            mul_le_mul h1 hexp_le (Real.exp_pos _).le (mul_nonneg hCF hCF)
+        _ = C_F ^ 2 := by ring
+    change 0 ≤ ∫ p, G p ∂(μ₀.prod (μ₁.prod μ₁))
+    rw [MeasureTheory.integral_prod _ hG_int]
+    refine MeasureTheory.integral_nonneg (fun z₀ => ?_)
+    have hsplit :
+        (fun q : (ℕ → ℝ) × (ℕ → ℝ) => G (z₀, q)) =
+          fun q => Real.exp (-V₀ z₀) *
+            ((F z₀ q.1 * Real.exp (-Vpos z₀ q.1)) * (F z₀ q.2 * Real.exp (-Vpos z₀ q.2))) := by
+      ext q
+      simp only [G]
+      have hexp :
+          Real.exp (-(V₀ z₀ + Vpos z₀ q.1 + Vpos z₀ q.2)) =
+            Real.exp (-V₀ z₀) * Real.exp (-Vpos z₀ q.1) * Real.exp (-Vpos z₀ q.2) := by
+        rw [← Real.exp_add, ← Real.exp_add]
+        congr 1
+        ring
+      rw [hexp]
+      ring
+    rw [hsplit, MeasureTheory.integral_const_mul,
+      MeasureTheory.integral_prod_mul
+        (fun z₁ => F z₀ z₁ * Real.exp (-Vpos z₀ z₁))
+        (fun z₂ => F z₀ z₂ * Real.exp (-Vpos z₀ z₂))]
+    exact mul_nonneg (Real.exp_pos _).le (mul_self_nonneg _)
 
 end CausalSpectralClosures
 

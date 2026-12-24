@@ -9,7 +9,7 @@ public import CausalSpectralClosures.ReflectionPositivity
 /-!
 # Causal Spectral Closures: Shared Lean 4 / Mathlib Core
 
-Root module re-exporting all 26 machine-checked foundational theorems of the
+Root module re-exporting all 28 machine-checked foundational theorems of the
 `CausalSpectralClosures` framework across five submodules:
 
 1. `CausalSpectralClosures.HerglotzCone` — Positivity obstructions, exact Herglotz unitarity
@@ -22,5 +22,7 @@ Root module re-exporting all 26 machine-checked foundational theorems of the
    rank bounds, Herglotz-cliff divergence & stabilization, and Python's Lunch complexity dichotomy.
 5. `CausalSpectralClosures.ReflectionPositivity` — Osterwalder–Schrader reflection positivity vs.
    Stelle/IDG violations, all-`n`-point Gram positivity, interacting stability, constructive LVE resolvent
-   bounds, connected 4-point non-triviality, and weak-limit OS inheritance.
+   bounds, connected 4-point non-triviality, weak-limit OS inheritance, and concrete finite- and
+   infinite-dimensional Mathlib `gaussianReal` / `Measure.infinitePi` / `Measure.withDensity`
+   Sobolev and coupled Fubini OS reflection positivity measures.
 -/
