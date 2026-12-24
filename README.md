@@ -14,13 +14,16 @@
 Approximating a causal self-energy or bath hybridization function $\Sigma(z)$ via polynomial / derivative truncations $P_N(z) = a_0 - a_1 z - a_2 z^2 - \dots$ breaks analyticity in the upper half-plane, introduces spurious negative-residue tachyonic or complex-conjugate Lee–Wick ghosts, violates Osterwalder–Schrader reflection positivity, and destabilizes both quantum dynamical simulations and constructive field-theoretic expansions.
 
 **Causal Spectral Closures** replace derivative truncations with finite-rank or continuum positive Herglotz–Nevanlinna representations:
-$$\Sigma(z) = c_0 + \int_0^\infty \frac{\rho(\mu)}{\mu - z}\, d\mu, \qquad \rho(\mu) \ge 0.$$
+
+$$
+\Sigma(z) = c_0 + \int_0^\infty \frac{\rho(\mu)}{\mu - z}\, d\mu, \qquad \rho(\mu) \ge 0.
+$$
 
 Inside this closed convex cone:
 1. **Exact Unitarity / Sectorial Window:** Unsubtracted dispersion convergence and positivity jointly single out the exact window $0 \le \eta < 2$ (open window $0 < \eta < 2$ for UV-finite decoherence and covariant action convergence), which is algebraically isomorphic to the open sub-Ohmic / sectorial impurity bath decay window $a = 1 - \eta/2 \in (0, 1)$.
-2. **Ghost Freedom & Coercivity:** Every finite $M$-mode causal pseudomode truncation has zero complex ghost poles ($\operatorname{Im} D_M(z) \ne 0$ for $\operatorname{Im} z \ne 0$) and yields globally coercive covariant kinetic operators with Nevanlinna-inverse positivity.
-3. **Constructive Contraction & Complexity:** Positive-cone preservation combines with global $1/a^2$-Lipschitz bounds and Banach fixed-point contraction to yield unique continuum fixed points with $O(\log(1/\varepsilon))$ iteration complexity and polylogarithmic BQP rank $M = O\!\left((1 - \eta/2)^{-1} \log(T/\varepsilon)\right)$.
-4. **Osterwalder–Schrader Reflection Positivity:** Every positive Herglotz closure obeys exact all-$n$-point OS reflection positivity and uniform Loop-Vertex Expansion (LVE) resolvent bounds $\|(1 - i\sqrt{\lambda} a)^{-1}\| \le 1$, in sharp contrast to both Stelle higher-derivative gravity and entire-function infinite-derivative gravity (IDG).
+2. **Ghost Freedom & Coercivity:** Every finite $M$-mode causal pseudomode truncation has zero complex ghost poles ($\mathrm{Im}\, D_M(z) \ne 0$ for $\mathrm{Im}\, z \ne 0$) and yields globally coercive covariant kinetic operators with Nevanlinna-inverse positivity.
+3. **Constructive Contraction & Complexity:** Positive-cone preservation combines with global $1/a^2$-Lipschitz bounds and Banach fixed-point contraction to yield unique continuum fixed points with $\mathcal{O}(\log(1/\varepsilon))$ iteration complexity and polylogarithmic BQP rank $M = \mathcal{O}((1 - \eta/2)^{-1} \log(T/\varepsilon))$.
+4. **Osterwalder–Schrader Reflection Positivity:** Every positive Herglotz closure obeys exact all-$n$-point OS reflection positivity and uniform Loop-Vertex Expansion (LVE) resolvent bounds $\lVert (1 - i\sqrt{\lambda} a)^{-1} \rVert \le 1$, in sharp contrast to both Stelle higher-derivative gravity and entire-function infinite-derivative gravity (IDG).
 
 ---
 
