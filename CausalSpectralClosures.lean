@@ -9,12 +9,13 @@ public import CausalSpectralClosures.SectorialBridge
 public import CausalSpectralClosures.VolterraStability
 public import CausalSpectralClosures.RicciAndOSCore
 public import CausalSpectralClosures.YMImpurityBridge
+public import CausalSpectralClosures.FourFoldTetrahedron
 
 /-!
 # Causal Spectral Closures: Shared Lean 4 / Mathlib Core
 
-Root module re-exporting all 36 machine-checked foundational theorems of the
-`CausalSpectralClosures` framework across nine submodules:
+Root module re-exporting all 38 machine-checked foundational theorems of the
+`CausalSpectralClosures` framework across ten submodules:
 
 1. `CausalSpectralClosures.HerglotzCone` — Positivity obstructions, exact Herglotz unitarity
    windows (`0 ≤ η < 2` / `0 < η < 2`), dispersion convergence, and dynamical dimensional reduction.
@@ -42,4 +43,8 @@ Root module re-exporting all 36 machine-checked foundational theorems of the
    confined physical mass-gap superexponential excitation tails `e^{-Ω(K ln K)}`, large-`N_c`
    narrow-glueball `prop:boson_hard(c)` smoothness-breaking threshold, and tri-domain complexity
    trichotomy unifying 4D QG, 4D YM, and quantum impurity models.
+10. `CausalSpectralClosures.FourFoldTetrahedron` — Four-fold tetrahedron capstone unifying
+    positive Herglotz spectral cones, Ricci-curvature IR-fate & complexity trichotomy, zero-cusp
+    Brownian pseudomode bridge (`O(ω⁻³)`), and the shared completed Mathlib OS GNS Hilbert space
+    with Volterra contraction and Mott spinodal duality across YM, QG, and DMFT.
 -/

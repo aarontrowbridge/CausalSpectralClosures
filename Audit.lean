@@ -2,7 +2,7 @@ import CausalSpectralClosures
 
 /-!
 Axiom audit for `CausalSpectralClosures`: run `lake env lean Audit.lean`.
-Expected output for all 34 theorems: strictly standard Lean/Mathlib axioms
+Expected output for all 38 theorems: strictly standard Lean/Mathlib axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorryAx`.
 -/
 
@@ -61,3 +61,7 @@ open CausalSpectralClosures
 -- 9. YMImpurityBridge (2 theorems)
 #print axioms ym_colored_oehme_zimmermann_cptp_nogo_and_gapped_physical_superexp_tails
 #print axioms ym_large_nc_narrow_glueball_bqp_threshold_and_tri_domain_complexity_trichotomy
+
+-- 10. FourFoldTetrahedron (2 theorems)
+#print axioms four_fold_spectral_cone_ricci_complexity_master_theorem
+#print axioms qg_ym_impurity_unified_hilbert_and_volterra_duality
