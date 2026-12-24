@@ -1,10 +1,15 @@
 # CausalSpectralClosures
 
-**Machine-checked Lean 4 / Mathlib core for positive Herglotz–Nevanlinna spectral closures.**
+**Shared Lean 4 / Mathlib Core for Positive Herglotz–Nevanlinna Spectral Closures**
 
-`28 / 28` theorems verified · Lean `v4.37.1` · `0` errors · `0` warnings · `0` `sorry` · axioms: `[propext, Classical.choice, Quot.sound]`
+[![Lean 4](https://img.shields.io/badge/Lean%204-28%2F28%20Verified-1B365D.svg)](#modules-namespace-causalspectralclosures)
+[![Sorry](https://img.shields.io/badge/sorry-0-0F766E.svg)](#verify-locally)
+[![Toolchain](https://img.shields.io/badge/Toolchain-v4.37.1-475569.svg)](lean-toolchain)
+[![License](https://img.shields.io/badge/Code-PolyForm%20NC%201.0.0-6D3B8E.svg)](LICENSE)
 
-Shared formal core powering [`ImpurityComplexity`](https://github.com/aarontrowbridge/ImpurityComplexity) (open quantum impurity dynamics & BQP complexity), [`QuantumGravity`](https://github.com/aarontrowbridge/QuantumGravity) (4D Lorentzian Asymptotic Safety & constructive OS reflection positivity), and the companion [`YangMills`](https://github.com/aarontrowbridge/YangMills) program.
+`28 / 28` Lean 4 theorems verified · `0` errors · `0` warnings · `0` `sorry` · axioms: `[propext, Classical.choice, Quot.sound]`
+
+**Author:** Aaron Trowbridge (Independent Researcher, Brooklyn, NY) · **Suite:** [`ImpurityComplexity`](https://github.com/aarontrowbridge/ImpurityComplexity) ([arXiv:2612.39674](https://arxiv.org/abs/2612.39674)) · [`QuantumGravity`](https://github.com/aarontrowbridge/QuantumGravity) · [`YangMills`](https://github.com/aarontrowbridge/YangMills)
 
 ---
 
@@ -42,7 +47,7 @@ Root re-export: [`CausalSpectralClosures.lean`](CausalSpectralClosures.lean) · 
 lake build && lake env lean Audit.lean
 ```
 
-## Downstream Dependency (`lakefile.lean`)
+### Downstream Dependency (`lakefile.lean`)
 
 ```lean
 require CausalSpectralClosures from git
@@ -58,4 +63,4 @@ import CausalSpectralClosures
 ## Citation & License
 
 - **Cite:** [`CITATION.cff`](CITATION.cff)
-- **License:** **PolyForm Noncommercial License 1.0.0** ([`LICENSE`](LICENSE)) — free for academic, educational, and noncommercial research; commercial use requires a separate license from Aaron Trowbridge.
+- **License:** **PolyForm Noncommercial License 1.0.0** ([`LICENSE`](LICENSE)) — free for academic, educational, and noncommercial research; commercial use requires a separate license.
