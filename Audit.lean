@@ -2,7 +2,7 @@ import CausalSpectralClosures
 
 /-!
 Axiom audit for `CausalSpectralClosures`: run `lake env lean Audit.lean`.
-Expected output for all 28 theorems: strictly standard Lean/Mathlib axioms
+Expected output for all 34 theorems: strictly standard Lean/Mathlib axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorryAx`.
 -/
 
@@ -45,3 +45,15 @@ open CausalSpectralClosures
 #print axioms weak_limit_os_positivity_and_sdiff_inheritance
 #print axioms concrete_mathlib_gaussian_measure_os_and_exponential_integrability
 #print axioms infinite_dim_mathlib_interacting_gaussian_sobolev_os_measure
+
+-- 6. SectorialBridge (2 theorems)
+#print axioms sub_ohmic_kms_l1_cancellation_and_ir_splitting_bound
+#print axioms herglotz_comb_norm_vs_l2_amplification_dichotomy
+
+-- 7. VolterraStability (2 theorems)
+#print axioms herglotz_damped_volterra_uniform_in_time_dmft_frg_contraction
+#print axioms dmft_spinodal_bifurcation_and_mott_coexistence_threshold
+
+-- 8. RicciAndOSCore (2 theorems)
+#print axioms tri_domain_ricci_curvature_ir_fate_trichotomy
+#print axioms universal_m_channel_schur_os_rp_and_completed_hilbert_core

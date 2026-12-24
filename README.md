@@ -2,12 +2,12 @@
 
 **Shared Lean 4 / Mathlib Core for Positive Herglotz–Nevanlinna Spectral Closures**
 
-[![Lean 4](https://img.shields.io/badge/Lean%204-28%2F28%20Verified-1B365D.svg)](#modules-namespace-causalspectralclosures)
+[![Lean 4](https://img.shields.io/badge/Lean%204-34%2F34%20Verified-1B365D.svg)](#modules-namespace-causalspectralclosures)
 [![Sorry](https://img.shields.io/badge/sorry-0-0F766E.svg)](#verify-locally)
 [![Toolchain](https://img.shields.io/badge/Toolchain-v4.37.1-475569.svg)](lean-toolchain)
 [![License](https://img.shields.io/badge/Code-PolyForm%20NC%201.0.0-6D3B8E.svg)](LICENSE)
 
-`28 / 28` Lean 4 theorems verified · `0` errors · `0` warnings · `0` `sorry` · axioms: `[propext, Classical.choice, Quot.sound]`
+`34 / 34` Lean 4 theorems verified · `0` errors · `0` warnings · `0` `sorry` · axioms: `[propext, Classical.choice, Quot.sound]`
 
 **Author:** Aaron Trowbridge (Independent Researcher, Brooklyn, NY) · **Suite:** [`ImpurityComplexity`](https://github.com/aarontrowbridge/ImpurityComplexity) ([arXiv:2612.39674](https://arxiv.org/abs/2612.39674)) · [`QuantumGravity`](https://github.com/aarontrowbridge/QuantumGravity) · [`YangMills`](https://github.com/aarontrowbridge/YangMills)
 
@@ -38,6 +38,9 @@ $$
 | [`Contraction.lean`](CausalSpectralClosures/Contraction.lean) | 5 | Cone Banach fixed points, UV-tail rate $`\Lambda^{-(1-\eta/2)}`$, global $1/a^2$-Lipschitz bound, coupled RG shooting, $`\mathcal{O}(\log(1/\varepsilon))`$ DMFT/FRG complexity. |
 | [`ComplexityDuality.lean`](CausalSpectralClosures/ComplexityDuality.lean) | 3 | Gravity–Impurity isomorphism ($`0 < \eta < 2 \iff 0 < a < 1`$), BQP rank & CPTP contractivity, Herglotz-cliff cure, Python's Lunch dichotomy. |
 | [`ReflectionPositivity.lean`](CausalSpectralClosures/ReflectionPositivity.lean) | 8 | Herglotz OS RP vs. Stelle & IDG violations, $n$-point Gram positivity for all $n$, LVE contraction, $S_4^{\mathrm{conn}} \ne 0$, Mathlib `gaussianReal`/`Measure.pi`/`Measure.infinitePi` + `withDensity` Sobolev measures. |
+| [`SectorialBridge.lean`](CausalSpectralClosures/SectorialBridge.lean) | 2 | $\beta$-independent KMS denominator cancellation, sub-Ohmic $`t^{1-r}`$ mixed-kernel integral & IR/UV polaron splitting, QG $`0 < \eta_h < 2 \iff 0 < 1 - \eta_h/2 < 1`$ bridge, causal comb-norm vs. $`L^2`$ amplification dichotomy. |
+| [`VolterraStability.lean`](CausalSpectralClosures/VolterraStability.lean) | 2 | Volterra $`L^1`$ / Neumann resolvent contraction uniform in $t$ (eliminating $`\exp(O(t_*^2 t^2))`$ blowup), sharp contraction uniqueness vs. Mott spinodal bifurcation & coexistence normal form. |
+| [`RicciAndOSCore.lean`](CausalSpectralClosures/RicciAndOSCore.lean) | 2 | Unified $`\mathrm{Ric} < 0 / = 0 / > 0`$ IR-fate trichotomy (4D QG, $U(1)$, 4D YM), reusable $M$-channel Schur-product OS RP induction, and completed Mathlib `UniformSpace.Completion` GNS Hilbert space core. |
 
 Root re-export: [`CausalSpectralClosures.lean`](CausalSpectralClosures.lean) · Automated axiom audit: [`Audit.lean`](Audit.lean).
 
