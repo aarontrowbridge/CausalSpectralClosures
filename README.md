@@ -21,7 +21,7 @@ $$
 \Sigma(z) = c_0 + \int_0^\infty \frac{\rho(\mu)}{\mu - z} d\mu, \qquad \rho(\mu) \ge 0.
 $$
 
-- **Exact window:** $`0 < \eta < 2 \iff 0 < a \equiv 1 - \eta/2 < 1`$ (unitarity, UV-finite decoherence, and polylogarithmic BQP pseudomode rank $`M = \mathcal{O}(a^{-1}\log(T/\varepsilon))`$).
+- **Exact window:** For a continuum with UV anomalous dimension $\eta$ ($`G(p^2) \sim (p^2)^{-1 + \eta/2}`$), $`0 < \eta < 2 \iff 0 < a \equiv 1 - \eta/2 < 1`$ (unitarity, UV-finite decoherence, and polylogarithmic BQP pseudomode rank $`M = \mathcal{O}(a^{-1}\log(T/\varepsilon))`$).
 - **Ghost freedom:** $`\mathrm{Im} D_M(z) \ne 0`$ for $`\mathrm{Im} z \ne 0`$ across every finite $M$-mode closure.
 - **Constructive closure:** global $1/a^2$-Lipschitz Banach contraction, $n$-point Osterwalder–Schrader (OS) reflection positivity for all $n$, uniform LVE resolvent bounds $`\lVert (1 - i\sqrt{\lambda} a)^{-1} \rVert \le 1`$, and infinite-dimensional Mathlib `Measure.infinitePi` + `withDensity` interacting measures.
 
