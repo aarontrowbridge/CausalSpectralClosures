@@ -5,17 +5,18 @@ public import Mathlib
 set_option autoImplicit false
 
 /-!
-# Damped Volterra Stability & DMFT Mott Spinodal Bifurcation
+# Exponentially damped kernels, and fixed points of a cubic map
 
-Foundational theorems establishing uniform-in-time stability for real-axis DMFT and
-Lorentzian spectral FRG Volterra equations under Herglotz damping `γ > 0`, together
-with the sharp fixed-point uniqueness vs. spinodal coexistence threshold:
-1. `herglotz_damped_volterra_uniform_in_time_dmft_frg_contraction`: Exact `L¹` integral
-   `(C / γ) (1 - exp(-γ t)) ≤ C / γ < 1` uniformly for all `t ≥ 0`, exact Neumann resolvent
-   `∑' n, (C / γ)^n = (1 - C / γ)⁻¹ > 0`, and uniform-in-`n` error recurrence bound.
-2. `dmft_spinodal_bifurcation_and_mott_coexistence_threshold`: Sharp fixed-point uniqueness
-   for `q < 1` contractions and explicit cubic normal-form Mott spinodal bifurcation
-   (`α ≤ 0`: unique fixed point `{0}`; `α > 0`: three distinct fixed points `{-√α, 0, +√α}`).
+1. `herglotz_damped_volterra_uniform_in_time_dmft_frg_contraction`: a kernel bounded by
+   `C e^(-γ s)` has `∫₀^t |K| ≤ C / γ` for every `t ≥ 0`; the geometric series for `q = C / γ < 1`;
+   and the bound for a sequence with `e (n + 1) ≤ q e n + δ`.
+2. `dmft_spinodal_bifurcation_and_mott_coexistence_threshold`: uniqueness of the fixed point of a
+   contraction of `ℝ`, and the fixed points of `x ↦ (1 + α) x - x³`.
+
+These are ingredients for stability arguments. No Volterra equation, DMFT equation or flow equation
+is defined here.
+
+See `docs/WHAT_IS_PROVED.md` for a plain list of every statement.
 -/
 
 @[expose] public section
@@ -24,17 +25,16 @@ namespace CausalSpectralClosures
 
 open Filter Topology MeasureTheory
 
-/-- **Uniform-in-Time Herglotz-Damped Volterra Contraction (DMFT & Lorentzian FRG):**
-    For any exponentially damped retarded causal kernel envelope `C * exp(-γ s)` with
-    `0 ≤ C`, `0 < γ`, and contraction ratio `q := C / γ < 1`:
-    1. Exact `L¹` bound: for all `t ≥ 0`,
-       `∫ s in (0, t], C * exp(-γ s) = (C / γ) * (1 - exp(-γ t)) ≤ C / γ < 1`,
-       and every measurable causal kernel `K` satisfying `|K s| ≤ C * exp(-γ s)` obeys
-       `∫ s in (0, t], |K s| ≤ C / γ` uniformly in `t ≥ 0` (eliminating `exp(O(t_*² t²))` blowup).
-    2. Exact Neumann / Volterra resolvent bound: `∑' n, (C / γ)^n = (1 - C / γ)⁻¹ > 0`.
-    3. Uniform contraction recurrence: any nonnegative sequence `e : ℕ → ℝ` with
-       `e (n + 1) ≤ (C / γ) * e n + δ` (`δ ≥ 0`) satisfies
-       `e n ≤ (C / γ)^n * e 0 + δ / (1 - C / γ)` for all `n : ℕ`. -/
+/-- Let `C ≥ 0`, `γ > 0` and assume `q = C / γ < 1` (hypothesis `hq_lt`).
+    1. For `t ≥ 0`, `∫_{(0, t]} C exp(-γ s) ds = q (1 - exp(-γ t)) ≤ q`, and every measurable `K`
+       with `|K s| ≤ C exp(-γ s)` satisfies `∫_{(0, t]} |K s| ds ≤ q`. The bound does not depend on
+       `t`.
+    2. `∑ q^n = (1 - q)⁻¹ > 0` (geometric series of the number `q`).
+    3. If `e n ≥ 0`, `δ ≥ 0` and `e (n + 1) ≤ q e n + δ` for all `n`, then
+       `e n ≤ q^n e 0 + δ / (1 - q)`.
+
+    These are the estimates one would use for a Volterra equation with kernel `K`. The equation, its
+    resolvent operator and its solution do not appear in the statement. -/
 theorem herglotz_damped_volterra_uniform_in_time_dmft_frg_contraction
     (C γ : ℝ) (hC : 0 ≤ C) (hγ : 0 < γ) (hq_lt : C / γ < 1) :
     let q : ℝ := C / γ
@@ -121,14 +121,13 @@ theorem herglotz_damped_volterra_uniform_in_time_dmft_frg_contraction
         _ = q ^ (k + 1) * e 0 + (q * (δ / (1 - q)) + δ) := by ring
         _ = q ^ (k + 1) * e 0 + δ / (1 - q) := by rw [hgeom]
 
-/-- **DMFT Spinodal Bifurcation & Mott Coexistence Threshold:**
-    1. Sharp uniqueness when `q < 1`: any two fixed points of a `q`-Lipschitz map
-       `T : ℝ → ℝ` (`|T x - T y| ≤ q |x - y|`) agree identically.
-    2. Explicit cubic spinodal normal form `g_α(x) = (1 + α) x - x³`:
-       - Exact derivative `g_α'(0) = 1 + α` at the symmetric fixed point `x = 0`.
-       - For `α ≤ 0` (`g_α'(0) ≤ 1`): unique real fixed point `x = 0`.
-       - For `α > 0` (`g_α'(0) > 1`): exactly three distinct real fixed points
-         `{-√α, 0, +√α}` with `-√α < 0 < +√α` (metal–insulator coexistence). -/
+/-- Two separate statements:
+    1. A map `T : ℝ → ℝ` with Lipschitz constant `q < 1` has at most one fixed point.
+    2. For `g(x) = (1 + α) x - x³`: `g'(0) = 1 + α`; if `α ≤ 0` the only fixed point is `0`; if
+       `α > 0` the fixed points are exactly `-√α, 0, √α`.
+
+    The cubic is the normal form of a pitchfork bifurcation, whereas a spinodal is usually a fold.
+    No DMFT equation appears; the link to the Mott transition is an analogy. -/
 theorem dmft_spinodal_bifurcation_and_mott_coexistence_threshold
     (α : ℝ) :
     let g : ℝ → ℝ := fun x => (1 + α) * x - x ^ 3

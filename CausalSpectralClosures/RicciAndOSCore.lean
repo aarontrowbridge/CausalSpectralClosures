@@ -5,18 +5,19 @@ public import Mathlib
 set_option autoImplicit false
 
 /-!
-# Tri-Domain Ricci Curvature Trichotomy & Universal M-Channel OS/GNS Core
+# Exponential kernels and the Hilbert space of a positive semidefinite form
 
-Foundational geometric and constructive Hilbert-space theorems shared across
-Quantum Gravity, U(1)/Gaussian field theory, and Yang–Mills:
-1. `tri_domain_ricci_curvature_ir_fate_trichotomy`: Unified curvature trichotomy
-   covering `Ric < 0` (`SL(4,ℝ)/SO(4)` 4D QG Bakry–Émery gap and IR asymptotic freedom),
-   `Ric = 0` (flat Gaussian / `U(1)` zero mass shift), and `Ric > 0` (compact simple 4D YM
-   contractive Haar Jacobian with uniform lower bound `h_vee / 12 ≥ 1 / 6`).
-2. `universal_m_channel_schur_os_rp_and_completed_hilbert_core`: Reusable `M`-channel
-   Osterwalder–Seiler Schur-product exponential kernel positivity and canonical completed
-   Mathlib Hilbert space GNS reconstruction `UniformSpace.Completion (V ⧸ N)` with
-   `[NormedAddCommGroup]`, `[InnerProductSpace ℝ]`, and `[CompleteSpace]`.
+1. `tri_domain_ricci_curvature_ir_fate_trichotomy`: a list of elementary inequalities for real
+   numbers. No manifold and no curvature is defined; only the variable names refer to them.
+2. `universal_m_channel_schur_os_rp_and_completed_hilbert_core`: the kernel
+   `exp(∑ α_m a_m(i) a_m(j))` with `α_m ≥ 0` on a finite set is positive semidefinite, and the
+   quotient-and-completion construction for a symmetric positive semidefinite bilinear form.
+
+The definitions `gnsNullSubmodule`, `GNSPreHilbert`, `gnsMk`, `gnsInner`, `gnsInnerCore` and
+`GNSCompletion`, with the lemma `bilinform_cauchy_schwarz`, form a small reusable construction: from
+a real vector space with a symmetric positive semidefinite bilinear form to a real Hilbert space.
+
+See `docs/WHAT_IS_PROVED.md` for a plain list of every statement.
 -/
 
 @[expose] public section
@@ -285,15 +286,16 @@ public abbrev GNSCompletion
 
 end GNSHilbertCore
 
-/-- **Tri-Domain Ricci Curvature IR-Fate Trichotomy:**
-    Unifies the three target-manifold Ricci curvature classes across QG, `U(1)`, and YM:
-    1. `Ric < 0` (`SL(4,ℝ)/SO(4)` 4D QG, `Ric = -1`): strictly positive Bakry–Émery curvature
-       `m² / κ² - 1 > 0` whenever `0 < κ < m`, and IR asymptotic freedom
-       `α_k = α₀ / (1 + c k) → 0` as `k → +∞` (`α₀ > 0, c > 0`).
-    2. `Ric = 0` (flat Gaussian / `U(1)`): zero geometric mass shift `exp(0 * ‖A‖²) = 1`.
-    3. `Ric > 0` (compact simple 4D YM with `Ric = h_vee / 2 ≥ 1` for `h_vee ≥ 2`):
-       uniform lower bound `h_vee / 12 ≥ 1 / 6` and strictly contractive Haar Jacobian
-       `exp(-(h_vee / 12) * normSqA) ≤ 1` (and `< 1` for `normSqA > 0`). -/
+/-- Elementary facts about real numbers:
+    1. if `0 < κ < m` then `m² / κ² - 1 > 0`; if `α₀, c > 0` then `α₀ / (1 + c k)` is positive for
+       `k ≥ 0` and tends to `0` as `k → ∞`;
+    2. `exp(0 * normSqA) = 1`;
+    3. if `h_vee ≥ 2` and `normSqA ≥ 0` then `h_vee / 2 ≥ 1`, `h_vee / 12 ≥ 1/6` and
+       `exp(-(h_vee / 12) normSqA) ≤ 1`, with `<` if `normSqA > 0`.
+
+    No manifold, curvature, gauge group or flow is defined. The variable names record what the
+    numbers stand for in the intended application (gravity, `U(1)`, Yang–Mills); the statement does
+    not connect them to these theories. -/
 theorem tri_domain_ricci_curvature_ir_fate_trichotomy
     (κ m α₀ c h_vee normSqA : ℝ)
     (hκ : 0 < κ) (hκm : κ < m)
@@ -322,19 +324,18 @@ theorem tri_domain_ricci_curvature_ir_fate_trichotomy
   · intro hApos
     exact Real.exp_lt_one_iff.mpr (by nlinarith)
 
-/-- **Universal `M`-Channel Schur-Product OS Reflection Positivity & Completed GNS Core:**
-    1. Multi-channel positive-weight square positivity:
-       `0 ≤ ∑ m : Fin M, (∑ i, w i * f m i) ^ 2` for `w i ≥ 0`.
-    2. Multi-channel Osterwalder–Seiler exponential kernel positivity:
-       `0 ≤ ∑ i, ∑ j, c i * c j * exp(∑ m : Fin M, α m * a m i * a m j)` for `α m ≥ 0`
-       via finite-rank Schur-product induction and exponential power-series limit.
-    3. Canonical completed Mathlib Hilbert space GNS reconstruction: for any real vector space
-       `V` and symmetric positive semidefinite bilinear form `B : LinearMap.BilinForm ℝ V`,
-       exposes `H := GNSCompletion B hSymm hPSD = UniformSpace.Completion (GNSPreHilbert B hSymm hPSD)`
-       equipped with `[NormedAddCommGroup H]`, `[InnerProductSpace ℝ H]`, `[CompleteSpace H]`,
-       null-submodule characterization `v ∈ N ↔ B v v = 0`, Cauchy–Schwarz
-       `(B u v)^2 ≤ B u u * B v v`, norm nonnegativity `0 ≤ ‖x‖`, and exact isometric
-       embedding `‖embed v‖^2 = B v v`. -/
+/-- Three independent statements:
+    1. A sum of squares is nonnegative (the hypothesis `_hw` is not used).
+    2. For `α m ≥ 0` and a finite index set `ι`,
+       `∑_{i,j} c i * c j * exp(∑_m α m * a m i * a m j) ≥ 0`. The proof uses products of positive
+       semidefinite kernels and the exponential series.
+    3. For a real vector space `V` with a symmetric positive semidefinite bilinear form `B`: the
+       vectors with `B v v = 0` form a submodule, `(B u v)² ≤ B u u * B v v`, the completion
+       `GNSCompletion B hSymm hPSD` of the quotient is a complete inner product space, and the image
+       of `v` in it has norm squared `B v v`.
+
+    No reflection, lattice action or measure appears. To use this for reflection positivity one has
+    to supply the form `B` and prove `hPSD`. -/
 theorem universal_m_channel_schur_os_rp_and_completed_hilbert_core
     {ι : Type*} [Fintype ι] {M : ℕ}
     (w : ι → ℝ) (_hw : ∀ i, 0 ≤ w i)

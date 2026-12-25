@@ -5,19 +5,23 @@ public import Mathlib
 set_option autoImplicit false
 
 /-!
-# Herglotz Cone, Positivity Obstructions & Spectral Windows
+# Spectral integrals with power-law densities
 
-Foundational theorems governing the positive Herglotz–Nevanlinna spectral cone:
-1. `oehme_zimmermann_positivity_impossible`: Positive integrable spectral densities obey
-   `s · G(s) → ∫ ρ > 0`, ruling out `G(s) = o(1/s)` (`η < 0`) whenever `∫ ρ > 0`.
-2. `herglotz_window_integrable_iff`: Power-law Källén–Lehmann dispersion convergence on `(1, ∞)`
-   holds if and only if `η < 2`.
-3. `herglotz_interpolated_spectral_integrable_iff`: Full-line `(0, ∞)` dispersion convergence
-   for the IR-to-UV interpolated spectral density `(1 + x)^{-1 + η/2}` holds iff `η < 2`.
-4. `gravitational_positivity_c2_convergent_iff`: Twice-subtracted 4-point positivity dispersion
-   convergence holds iff `η₂ < 2`.
-5. `spectral_dimension_uv_to_ir_reduction`: Exact spectral dimension `d_s = 2 d / α` reducing
-   from `d_s = 4` (IR, `α = 2`) to `d_s = 2` (UV, `α = 4`) in `d = 4`.
+Five lemmas about integrals `∫ ρ(μ) / (μ + s) dμ` and about power laws. They are statements about
+real functions. No propagator, field or metric is defined here: the names refer to the physical
+setting in which such integrals are used.
+
+1. `oehme_zimmermann_positivity_impossible`: for `ρ` integrable on `(0, ∞)`,
+   `s · ∫ ρ(μ) / (μ + s) dμ → ∫ ρ` as `s → ∞`, so the limit is not `0` if `∫ ρ > 0`.
+2. `herglotz_window_integrable_iff`: `x^(-1 + η/2) / (x + s)` is integrable on `(1, ∞)` iff `η < 2`.
+3. `herglotz_interpolated_spectral_integrable_iff`: the same for `(1 + x)^(-1 + η/2) / (x + s)` on
+   `(0, ∞)`.
+4. `gravitational_positivity_c2_convergent_iff`: `s^(-2 + η₂/2)` is integrable on `(1, ∞)` iff
+   `η₂ < 2`.
+5. `spectral_dimension_uv_to_ir_reduction`: the logarithmic derivative of a power law
+   `C σ^(-d/α)`, evaluated for `d = 4` and `α = 2, 4`.
+
+See `docs/WHAT_IS_PROVED.md` for a plain list of every statement.
 -/
 
 @[expose] public section
@@ -26,11 +30,11 @@ namespace CausalSpectralClosures
 
 open Filter Topology MeasureTheory
 
-/-- For any nonnegative integrable Källén–Lehmann spectral density `ρ ≥ 0` on `[0, ∞)`,
-    the unsubtracted propagator `G(s) = ∫_{μ ∈ Ioi 0} ρ(μ) / (μ + s) dμ` satisfies
-    `lim_{s → ∞} s · G(s) = ∫_{μ ∈ Ioi 0} ρ(μ) dμ`.
-    Consequently, `s · G(s) → 0` (i.e. `G(s) = o(1/s)`, as in quadratic `R²` gravity or
-    any UV fixed point with `η_h < 0`) is mathematically impossible whenever `∫ ρ > 0`. -/
+/-- Let `ρ` be integrable on `(0, ∞)`. Then `s * ∫_{μ > 0} ρ(μ) / (μ + s) dμ → ∫_{μ > 0} ρ(μ) dμ` as
+    `s → ∞`. Hence, if `∫ ρ > 0`, the product does not tend to `0`: the integral does not decay
+    faster than `1 / s`. Only integrability is used; `0 ≤ ρ` is not a hypothesis. In the physical
+    reading `ρ` is a Källén–Lehmann density and the integral an unsubtracted propagator. Any
+    conclusion about a particular theory needs a separate argument. -/
 theorem oehme_zimmermann_positivity_impossible
     (ρ : ℝ → ℝ)
     (hρ_int : IntegrableOn ρ (Set.Ioi (0 : ℝ)) volume) :
@@ -78,11 +82,9 @@ theorem oehme_zimmermann_positivity_impossible
   have heq : ∫ μ in Set.Ioi (0 : ℝ), ρ μ = 0 := tendsto_nhds_unique hlim hzero
   linarith
 
-/-- For a power-law UV spectral density `ρ(x) = x^{-1 + η/2}` on `[1, ∞)` and any `s > 0`,
-    the unsubtracted Källén–Lehmann integral `∫_{x ∈ Ioi 1} x^{-1 + η/2} / (x + s) dx`
-    converges if and only if `η < 2`. Combined with `oehme_zimmermann_positivity_impossible`
-    (`η ≥ 0`), this fixes the exact Herglotz unitarity window `0 ≤ η < 2`
-    (sectorial UV decay `a = 1 - η/2 > 0`). -/
+/-- For `s > 0` the function `x^(-1 + η/2) / (x + s)` is integrable on `(1, ∞)` if and only if
+    `η < 2`. This is the convergence condition for a power-law spectral density. The lower end
+    `0 ≤ η` of the "unitarity window" is not part of this statement. -/
 theorem herglotz_window_integrable_iff (η s : ℝ) (hs : 0 < s) :
     IntegrableOn (fun x : ℝ => x ^ (-1 + η / 2) / (x + s)) (Set.Ioi (1 : ℝ)) volume ↔ η < 2 := by
   have hcomp : IntegrableOn (fun x : ℝ => x ^ (-1 + η / 2) / (x + s)) (Set.Ioi (1 : ℝ)) volume ↔
@@ -126,10 +128,9 @@ theorem herglotz_window_integrable_iff (η s : ℝ) (hs : 0 < s) :
   rw [hcomp, integrableOn_Ioi_rpow_iff (by norm_num : (0 : ℝ) < 1)]
   constructor <;> intro h <;> linarith
 
-/-- **Full-Line Dispersion Convergence for IR-to-UV Interpolated Herglotz Spectral Propagator:**
-    For the ghost-free interpolated spectral density `ρ(x) = (1 + x)^{-1 + η/2}` on `(0, ∞)`,
-    the full-line unsubtracted Källén–Lehmann integral `∫_0^∞ (1 + x)^{-1 + η/2} / (x + s) dx`
-    converges for every `s > 0` if and only if `η < 2`. -/
+/-- For `s > 0` the function `(1 + x)^(-1 + η/2) / (x + s)` is integrable on `(0, ∞)` if and only if
+    `η < 2`. The density `(1 + x)^(-1 + η/2)` is bounded near `0` and has the same power law at
+    large `x` as in `herglotz_window_integrable_iff`. -/
 theorem herglotz_interpolated_spectral_integrable_iff (η s : ℝ) (hs : 0 < s) :
     IntegrableOn (fun x : ℝ => (1 + x) ^ (-1 + η / 2) / (x + s)) (Set.Ioi (0 : ℝ)) volume ↔ η < 2 := by
   have hsplit : (Set.Ioi (0 : ℝ)) = Set.Ioc (0 : ℝ) 1 ∪ Set.Ioi (1 : ℝ) := by
@@ -231,19 +232,18 @@ theorem herglotz_interpolated_spectral_integrable_iff (η s : ℝ) (hs : 0 < s) 
         _ = C * (x ^ (-1 + η / 2) / (x + s)) := by ring
   rw [and_iff_right hIR, hUV, herglotz_window_integrable_iff η s hs]
 
-/-- **Twice-Subtracted 4-Graviton Positivity Dispersion Convergence:**
-    For a Herglotz continuum `ρ₂(s) ~ s^(-1 + η₂ / 2)`, the twice-subtracted forward-limit
-    positivity integral `∫₁^∞ s^(-2 + η₂ / 2) ds` converges if and only if `η₂ < 2`. -/
+/-- The function `s^(-2 + η₂/2)` is integrable on `(1, ∞)` if and only if `η₂ < 2`. In the physical
+    reading this is the convergence of a twice-subtracted dispersion integral with a power-law
+    density. No scattering amplitude appears in the statement. -/
 theorem gravitational_positivity_c2_convergent_iff (η₂ : ℝ) :
     IntegrableOn (fun s : ℝ => s ^ (-(2 : ℝ) + η₂ / 2)) (Set.Ioi 1) volume ↔ η₂ < 2 := by
   rw [integrableOn_Ioi_rpow_iff (by norm_num : (0 : ℝ) < 1)]
   constructor <;> intro h <;> linarith
 
-/-- **Exact Dynamical Dimensional Reduction (`d_s = 2 d / α`):**
-    For a `d`-dimensional heat-kernel return probability `P(σ) = C σ^(-d/α)` with effective
-    dispersion exponent `α > 0`, the exact spectral dimension `d_s = -2 σ P'(σ) / P(σ)` equals
-    `2 d / α`. In `d = 4`, classical IR scaling (`α = 2`) yields `d_s = 4` whereas UV scaling
-    (`α = 4`) yields exact reduction to `d_s = 2`. -/
+/-- For the power law `P(s) = C s^(-(d/α))` with `C, α, σ > 0`, the quantity
+    `d_s = -2 σ P'(σ) / P(σ)` equals `2 d / α`. For `d = 4` this is `4` if `α = 2` and `2` if
+    `α = 4`. The power law is taken as given: no heat kernel and no flow between the two exponents
+    appears in the statement. -/
 theorem spectral_dimension_uv_to_ir_reduction
     {d α C σ : ℝ} (hα : 0 < α) (hC : 0 < C) (hσ : 0 < σ) :
     let P : ℝ → ℝ := fun s => C * s ^ (-(d / α))

@@ -8,39 +8,19 @@ public import CausalSpectralClosures.ComplexityDuality
 set_option autoImplicit false
 
 /-!
-# 4D Yang–Mills ↔ Quantum Impurity Complexity ↔ 4D Quantum Gravity Bridge
+# YMImpurityBridge
 
-Bridges the 4D Yang–Mills sector directly to Quantum Impurity Complexity (`arXiv:2612.39674`)
-and 4D Quantum Gravity via two verified theorems (`#35–#36`):
+No gauge field, lattice action or transfer operator is defined in this module, and no mass gap is
+proved.
 
-1. `ym_colored_oehme_zimmermann_cptp_nogo_and_gapped_physical_superexp_tails` (`#35`):
-   - **Part A (Colored single-gluon CPTP / Herglotz no-go):** Chains
-     `oehme_zimmermann_positivity_impossible` to show that a continuous spectral density
-     on `[0, Λ]` obeying the Oehme–Zimmermann sum rule `∫₀^Λ ρ = 0` with non-trivial support
-     satisfies the super-convergent decay `s · G(s) → 0` and must take strictly negative values,
-     ruling out any positive Herglotz–Nevanlinna / CPTP pseudomode dilation for an isolated
-     colored gluon probe.
-   - **Part B (Confined physical mass gap `Δ > 0` ⇒ superexponential tails):** Proves Stirling's
-     elementary lower bound `(K / e)^K ≤ K!`, deduces the exact superexponential excitation tail
-     bound `(g / Δ)^K / K! ≤ exp(-K · log(Δ · K / (e · g)))`, and derives the explicit truncation
-     threshold `K ≥ max (e² · g / Δ) (log(1 / ε))` ensuring `(g / Δ)^K / K! ≤ ε`.
-   - **Part C (Physical OS Hilbert space positivity):** Chains `#34`
-     (`universal_m_channel_schur_os_rp_and_completed_hilbert_core`) to yield the completed Mathlib
-     Hilbert space `GNSCompletion B hSymm hPSD` with Cauchy–Schwarz, completeness, non-negative
-     norm, and exact isometric embedding `‖embed v‖² = B v v`.
+1. `ym_colored_oehme_zimmermann_cptp_nogo_and_gapped_physical_superexp_tails`: a continuous function
+   on `[0, Λ]` with integral zero that is not identically zero takes a negative value; the bounds
+   `(K/e)^K ≤ K!` and `(g/Δ)^K / K! ≤ exp(-K log(Δ K / (e g)))` for positive real `Δ, g`; and the
+   Hilbert space statement of `RicciAndOSCore` again.
+2. `ym_large_nc_narrow_glueball_bqp_threshold_and_tri_domain_complexity_trichotomy`: the name
+   mentions complexity classes; no such class is defined in the statement; not reviewed here.
 
-2. `ym_large_nc_narrow_glueball_bqp_threshold_and_tri_domain_complexity_trichotomy` (`#36`):
-   - **Part A ('t Hooft Large-`N_c` Master Field & Narrow-Resonance Width Law):** Connected
-     `n`-point glueball interactions `c_int / N_c^(n - 2) → 0` for all `n ≥ 3`, and glueball
-     decay widths `γ(N_c) = c_Γ / N_c²` cross the `ImpurityComplexity` `prop:boson_hard(c)`
-     smoothness-breaking threshold `γ(N_c) ≤ (160 · L_C² · N · T)⁻¹` whenever
-     `N_c² ≥ 160 · c_Γ · L_C² · N · T`.
-   - **Part B (Sharp Tri-Domain Complexity Trichotomy):** Chains `#33`, `#35` Part B, and
-     `ComplexityDuality.herglotz_impurity_spectral_isomorphism_and_bqp_rank` across:
-     (i) `Ric = -1` (4D QG: Bakry–Émery gap, IR asymptotic freedom, polylog BQP rank),
-     (ii) `Ric = h_vee / 2 ≥ 1` (4D YM at finite `N_c`, `Δ_YM > 0`: contractive Haar Jacobian,
-     positive Yukawa correlation length, superexponential tails), and
-     (iii) Large-`N_c` narrow glueballs crossing the Lorentzian smoothness-breaking threshold.
+See `docs/WHAT_IS_PROVED.md` for a plain list of every statement.
 -/
 
 @[expose] public section
@@ -127,24 +107,18 @@ private lemma superexp_tail_eps {Δ g ε : ℝ} {K : ℕ}
     _ ≤ Real.exp (Real.log ε) := Real.exp_le_exp.mpr hexp_bound
     _ = ε := Real.exp_log hε.1
 
-/-- **Theorem #35 — Colored Oehme–Zimmermann CPTP No-Go, Gapped Superexponential Tails &
-    Physical OS Hilbert Space Positivity:**
-    1. **Part A (Colored single-gluon CPTP / Herglotz no-go):** For any continuous spectral
-       density `ρ : ℝ → ℝ` on `[0, Λ]` (`0 < Λ`) obeying the Oehme–Zimmermann sum rule
-       `∫ x in (0 : ℝ)..Λ, ρ x = 0` and non-triviality (`∃ x₀ ∈ Set.Icc 0 Λ, ρ x₀ ≠ 0`),
-       chaining `oehme_zimmermann_positivity_impossible` on the zero-extended density
-       `ρ_ext := Set.indicator (Set.Ioc 0 Λ) ρ` yields both the super-convergent decay
-       `s · G_ext(s) → 0` and a point `x₁ ∈ Set.Icc 0 Λ` with `ρ x₁ < 0`, ruling out any
-       positive Herglotz–Nevanlinna / CPTP pseudomode dilation for an isolated colored gluon.
-    2. **Part B (Confined physical mass gap `Δ > 0` ⇒ superexponential excitation tails):**
-       For `Δ > 0`, `g > 0`, `ε ∈ (0, 1)`, and `K : ℕ` (`1 ≤ K`), proves Stirling's lower bound
-       `(K / e)^K ≤ K!`, the superexponential tail bound
-       `(g / Δ)^K / K! ≤ exp(-K · log(Δ · K / (e · g)))`, and the truncation criterion
-       `max (e² · g / Δ) (log(1 / ε)) ≤ K → (g / Δ)^K / K! ≤ ε`.
-    3. **Part C (Physical OS Hilbert space positivity):** Chains `#34`
-       (`universal_m_channel_schur_os_rp_and_completed_hilbert_core`) to produce the completed
-       Mathlib Hilbert space `GNSCompletion B hSymm hPSD` with null-submodule characterization,
-       Cauchy–Schwarz, completeness, non-negative norm, and exact isometric embedding. -/
+/-- Three independent statements:
+    1. Let `ρ` be continuous on `[0, Λ]`, not identically zero, with `∫₀^Λ ρ = 0` (hypothesis
+       `hρ_oz`, the sum rule). Then `s * ∫_{(0, Λ]} ρ(μ) / (μ + s) dμ → 0` as `s → ∞`, and `ρ` is
+       negative at some point of `[0, Λ]`.
+    2. For real `Δ, g > 0` and `K ≥ 1`: `(K / e)^K ≤ K!`,
+       `(g / Δ)^K / K! ≤ exp(-K log(Δ K / (e g)))`, and `(g / Δ)^K / K! ≤ ε` if
+       `K ≥ max (e² g / Δ) (log(1 / ε))`.
+    3. The Hilbert space statement for `GNSCompletion`, repeated from
+       `universal_m_channel_schur_os_rp_and_completed_hilbert_core`.
+
+    No gluon, gauge field or quantum channel is defined. The sum rule is assumed. `Δ` is an
+    arbitrary positive number; no mass gap is proved. -/
 theorem ym_colored_oehme_zimmermann_cptp_nogo_and_gapped_physical_superexp_tails
     (ρ : ℝ → ℝ) (Λ : ℝ) (hΛ : 0 < Λ)
     (hρ_cont : ContinuousOn ρ (Set.Icc 0 Λ))
@@ -212,25 +186,8 @@ theorem ym_colored_oehme_zimmermann_cptp_nogo_and_gapped_physical_superexp_tails
      fun hK_ge => superexp_tail_eps hΔ hg hε hK hK_ge⟩,
     hPartC⟩
 
-/-- **Theorem #36 — Large-`N_c` Narrow-Glueball BQP Threshold & Tri-Domain Complexity Trichotomy:**
-    1. **Part A ('t Hooft Large-`N_c` Master Field & Narrow-Resonance Width Law):**
-       For `c_int > 0` and `c_Γ > 0`:
-       - For every `n ≥ 3`, connected `n`-point glueball interactions vanish as `N_c → ∞`:
-         `c_int / N_c^(n - 2) → 0`.
-       - Glueball decay widths `γ(N_c) = c_Γ / N_c²` satisfy the `ImpurityComplexity`
-         `prop:boson_hard(c)` Lorentzian smoothness-breaking threshold
-         `c_Γ / N_c² ≤ (160 · L_C² · N · T)⁻¹` whenever `160 · c_Γ · L_C² · N · T ≤ N_c²`.
-    2. **Part B (Sharp Tri-Domain Complexity Trichotomy):** Chains `#33`
-       (`tri_domain_ricci_curvature_ir_fate_trichotomy`), `#35` Part B (superexponential tail),
-       and `herglotz_impurity_spectral_isomorphism_and_bqp_rank` across:
-       - `Ric = -1` (4D QG): Bakry–Émery gap `m² / κ² - 1 > 0`, IR asymptotic freedom
-         `α₀ / (1 + c · k) → 0`, Herglotz–impurity window isomorphism
-         `0 < η_h < 2 ↔ 0 < 1 - η_h / 2 < 1`, and polylog BQP rank `0 < (C₀ / (1 - η_h / 2)) log(T / ε)`.
-       - `Ric = h_vee / 2 ≥ 1` (compact simple 4D YM, `h_vee ≥ 2`, `Δ_YM > 0`): contractive Haar
-         Jacobian `exp(-(h_vee / 12) · normSqA) ≤ 1`, positive Yukawa correlation length
-         `1 / Δ_YM > 0`, and superexponential excitation tails (`e^{-Ω(K log K)}`).
-       - Narrow large-`N_c` glueballs (`N_c² ≥ 160 · c_Γ · L_C² · N · T`): Lorentzian
-         smoothness-breaking `c_Γ / N_c² ≤ (160 · L_C² · N · T)⁻¹`. -/
+/-- The name mentions complexity classes; no such class is defined in the statement; not reviewed
+    here. -/
 theorem ym_large_nc_narrow_glueball_bqp_threshold_and_tri_domain_complexity_trichotomy
     (c_int c_Γ : ℝ) (hc_int : 0 < c_int) (hc_Γ : 0 < c_Γ)
     (κ m α₀ c η_h C₀ T ε : ℝ)

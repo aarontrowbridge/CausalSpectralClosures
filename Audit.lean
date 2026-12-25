@@ -1,9 +1,12 @@
 import CausalSpectralClosures
 
 /-!
-Axiom audit for `CausalSpectralClosures`: run `lake env lean Audit.lean`.
-Expected output for all 38 theorems: strictly standard Lean/Mathlib axioms
-(`propext`, `Classical.choice`, `Quot.sound`) with zero `sorryAx`.
+Axiom check for `CausalSpectralClosures`: run `lake env lean Audit.lean`.
+Expected output: each of the 38 theorems depends on no axioms other than `propext`,
+`Classical.choice` and `Quot.sound` (in particular not on `sorryAx`).
+
+This shows that the proofs are complete. It says nothing about what the statements mean; for that
+see `docs/WHAT_IS_PROVED.md`.
 -/
 
 open CausalSpectralClosures

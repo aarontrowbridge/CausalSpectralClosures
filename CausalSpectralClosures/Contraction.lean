@@ -5,20 +5,22 @@ public import Mathlib
 set_option autoImplicit false
 
 /-!
-# Constructive Cone Contraction, UV-Tail Rates & Iteration Complexity
+# Fixed points of contractions and elementary convergence rates
 
-Foundational fixed-point and continuum contraction theorems shared across DMFT
-self-consistency loops and Lorentzian spectral FRG flows:
-1. `constructive_banach_cone_fixed_point`: Unique fixed point and explicit geometric
-   convergence rate on any complete metric cone.
-2. `continuum_limit_herglotz_uv_tail_bound`: Exact closed-form algebraic UV-tail removal
-   rate `(C / (1 - η₂/2)) Λ^{-(1 - η₂/2)}` inside `η₂ < 2`.
-3. `continuum_spectral_nonlinearity_global_lipschitz`: Exact global `1/a²`-Lipschitz bound
-   for the continuum spectral nonlinearity `φ_a(σ) = σ / (a² + σ²)`.
-4. `coupled_rg_relevant_shooting_contraction`: Coupled relevant/irrelevant RG shooting
-   contraction in the joint sup-norm.
-5. `dmft_frg_banach_iteration_complexity`: Unified `O(log(1/ε))` Banach iteration complexity
-   guaranteeing a posteriori fixed-point accuracy `≤ ε`.
+Five lemmas on contractions, geometric convergence and one power-law integral. The names refer to
+the settings in which they are meant to be used (dynamical mean-field theory, functional
+renormalisation group). No equation of these theories is defined here, and no concrete map is shown
+to be a contraction.
+
+1. `constructive_banach_cone_fixed_point`: Banach's fixed point theorem, collected from Mathlib.
+2. `continuum_limit_herglotz_uv_tail_bound`: the value of `∫_{s > Λ} C s^(-2 + η₂/2) ds`.
+3. `continuum_spectral_nonlinearity_global_lipschitz`: `σ / (a² + σ²)` is bounded by `1 / (2a)` and
+   Lipschitz with constant `1 / a²` for `σ ≥ 0`.
+4. `coupled_rg_relevant_shooting_contraction`: two coupled linear step inequalities contract the
+   maximum norm.
+5. `dmft_frg_banach_iteration_complexity`: how many steps of a geometric sequence give accuracy `ε`.
+
+See `docs/WHAT_IS_PROVED.md` for a plain list of every statement.
 -/
 
 @[expose] public section
@@ -27,11 +29,11 @@ namespace CausalSpectralClosures
 
 open Filter Topology MeasureTheory
 
-/-- **Constructive Banach Fixed-Point Theorem on Closed Metric Cones:**
-    For any contraction `T : α → α` with Lipschitz constant `K < 1` on a nonempty complete
-    metric space `α` (instantiated on the closed positive Herglotz cone `𝒞₊`), there exists
-    a unique fixed point `x_* ∈ α` with explicit constructive geometric error bound
-    `dist (T^[n] x₀) x_* ≤ dist x₀ (T x₀) * K^n / (1 - K)` for every `n : ℕ`. -/
+/-- Banach's fixed point theorem: a contraction `T` with constant `K < 1` of a complete metric space
+    has exactly one fixed point `x_star`, and
+    `dist (T^[n] x₀) x_star ≤ dist x₀ (T x₀) * K^n / (1 - K)` for every `n`. The proof collects
+    three results of Mathlib (`ContractingWith`). The space is arbitrary: no cone of spectral
+    functions is constructed, and no particular map is shown to be a contraction. -/
 theorem constructive_banach_cone_fixed_point
     {α : Type*} [MetricSpace α] [CompleteSpace α]
     {K : NNReal} {T : α → α} (hT : ContractingWith K T) (x₀ : α) :
@@ -47,11 +49,9 @@ theorem constructive_banach_cone_fixed_point
   · intro n
     exact hT.apriori_dist_iterate_fixedPoint_le x₀ n
 
-/-- **Exact Continuum-Limit UV-Tail Removal Integral (`Λ → ∞`):**
-    Inside the Herglotz window `η₂ < 2`, truncating the spectral continuum above any UV cutoff
-    `Λ > 0` incurs the exact closed-form Lebesgue tail error
-    `∫_{s > Λ} C s^(-2 + η₂/2) ds = (C / (1 - η₂/2)) Λ^(-(1 - η₂/2)) ≥ 0`,
-    which decays algebraically to `0` as `Λ → ∞` with positive exponent `1 - η₂/2 > 0`. -/
+/-- For `η₂ < 2`, `C ≥ 0` and `Λ > 0`,
+    `∫_{s > Λ} C s^(-2 + η₂/2) ds = (C / (1 - η₂/2)) Λ^(-(1 - η₂/2))`, and this value is
+    nonnegative. The limit `Λ → ∞` is not part of the statement. -/
 theorem continuum_limit_herglotz_uv_tail_bound
     {η₂ C Λ : ℝ} (hη : η₂ < 2) (hC : 0 ≤ C) (hΛ : 0 < Λ) :
     (∫ s in Set.Ioi Λ, C * s ^ (-(2 : ℝ) + η₂ / 2)) =
@@ -74,11 +74,9 @@ theorem continuum_limit_herglotz_uv_tail_bound
   have hpow_nonneg : 0 ≤ Λ ^ (-(1 - η₂ / 2)) := Real.rpow_nonneg hΛ.le _
   exact mul_nonneg (div_nonneg hC hden.le) hpow_nonneg
 
-/-- **Global `1/a²`-Lipschitz Bound on the Continuum Wetterich Spectral Nonlinearity:**
-    Without any finite-`M` discretization, the continuum spectral nonlinearity
-    `φ_a(σ) = σ / (a² + σ²)` satisfies `0 ≤ φ_a(σ) ≤ 1 / (2 a)` and the exact global
-    Lipschitz bound `|φ_a(σ₁) - φ_a(σ₂)| ≤ (1 / a²) |σ₁ - σ₂|` for all `σ₁, σ₂ ≥ 0`
-    and `a > 0`, driving infinite-dimensional continuum Banach contraction (`q_∞ < 1`). -/
+/-- For `a > 0` and `σ₁, σ₂ ≥ 0` the function `φ(σ) = σ / (a² + σ²)` satisfies
+    `0 ≤ φ(σ₁) ≤ 1 / (2a)` and `|φ(σ₁) - φ(σ₂)| ≤ (1 / a²) |σ₁ - σ₂|`. This is an inequality for a
+    function of one real variable. No flow equation appears in the statement. -/
 theorem continuum_spectral_nonlinearity_global_lipschitz
     {a σ₁ σ₂ : ℝ} (ha : 0 < a) (h1 : 0 ≤ σ₁) (h2 : 0 ≤ σ₂) :
     0 ≤ σ₁ / (a ^ 2 + σ₁ ^ 2) ∧
@@ -119,14 +117,14 @@ theorem continuum_spectral_nonlinearity_global_lipschitz
       _ = (1 / a ^ 2) * |σ₁ - σ₂| := by ring
   exact ⟨hnonneg, hupper, hlips⟩
 
-/-- **Coupled Relevant/Irrelevant RG Shooting Contraction:**
-    For a coupled relevant–irrelevant RG map with relevant expansion `λ_rel > 1`, irrelevant
-    contraction `L_irr ≥ 0`, and cross-mixing `ε_mix ≥ 0` satisfying `λ_rel⁻¹ + ε_mix < 1`
-    and `L_irr + ε_mix < 1`:
-    1. The coupled shooting rate `q := max (λ_rel⁻¹ + ε_mix) (L_irr + ε_mix)` obeys `0 ≤ q < 1`.
-    2. For any initial distance `d₀ ≥ 0`, `d₀ * q ^ J → 0` as `J → ∞`.
-    3. Any coupled step `(|x_r'| ≤ λ_rel⁻¹ |x_r| + ε_mix |x_i|, |x_i'| ≤ L_irr |x_i| + ε_mix |x_r|)`
-       strictly contracts the joint sup-norm: `max |x_r'| |x_i'| ≤ q * max |x_r| |x_i|`. -/
+/-- Let `lam_rel > 1`, `L_irr ≥ 0`, `ε_mix ≥ 0`, `lam_rel⁻¹ + ε_mix < 1` and `L_irr + ε_mix < 1`,
+    and set `q = max (lam_rel⁻¹ + ε_mix) (L_irr + ε_mix)`. Then
+    1. `0 ≤ q < 1`;
+    2. `d₀ * q^J → 0` as `J → ∞` for every `d₀ ≥ 0`;
+    3. if `|x_r'| ≤ lam_rel⁻¹ |x_r| + ε_mix |x_i|` and `|x_i'| ≤ L_irr |x_i| + ε_mix |x_r|`, then
+       `max |x_r'| |x_i'| ≤ q * max |x_r| |x_i|`.
+
+    The step inequalities in 3 are assumptions. No renormalisation group map is defined. -/
 theorem coupled_rg_relevant_shooting_contraction
     (lam_rel L_irr ε_mix : ℝ)
     (hlam : 1 < lam_rel) (hL : 0 ≤ L_irr) (hε : 0 ≤ ε_mix)
@@ -169,10 +167,10 @@ theorem coupled_rg_relevant_shooting_contraction
         _ ≤ q * M := mul_le_mul_of_nonneg_right (le_max_right _ _) hM_nn
     exact max_le h1 h2
 
-/-- **Unified DMFT / Spectral-FRG Banach Iteration Complexity `O(log(1/ε))`:**
-    For any contraction factor `q ∈ (0, 1)`, initial residual `d₀ > 0`, and target precision `ε > 0`,
-    every iteration count `n : ℕ` satisfying `n ≥ log(d₀ / ((1 - q) ε)) / log(1 / q)` achieves
-    the a posteriori Banach fixed-point error bound `d₀ * q ^ n / (1 - q) ≤ ε`. -/
+/-- If `0 < q < 1`, `d₀ > 0`, `ε > 0` and `n ≥ log(d₀ / ((1 - q) ε)) / log(1 / q)`, then
+    `d₀ * q^n / (1 - q) ≤ ε`. Combined with `constructive_banach_cone_fixed_point` this gives a
+    sufficient number of iterations. It is a statement about a geometric sequence; no DMFT or FRG
+    map appears. -/
 theorem dmft_frg_banach_iteration_complexity
     (q d₀ ε : ℝ) (n : ℕ)
     (hq : q ∈ Set.Ioo (0 : ℝ) 1) (hd₀ : 0 < d₀) (hε : 0 < ε)

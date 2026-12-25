@@ -5,24 +5,28 @@ public import Mathlib
 set_option autoImplicit false
 
 /-!
-# Causal Pseudomodes, Ghost Freedom & Non-Markovian Trade-Offs
+# Finite positive sums over modes, and 2 × 2 and matrix inequalities
 
-Foundational theorems establishing ghost-free causal pseudomode representations, the
-inevitability of ghosts in derivative truncations, covariant Herglotz coercivity, and
-universal non-Markovian decoherence–diffusion trade-offs:
-1. `cq_spectral_schur_tradeoff`: Exact `M`-independent matrix spectral Schur-complement bound.
-2. `cq_bhattacharyya_visibility_bound`: Assumption-free Kraus instrument Bhattacharyya & Hellinger
-   visibility bound.
-3. `pseudomode_zero_complex_ghosts`: Every finite positive causal pseudomode closure has zero
-   complex ghost poles (`Im D_M(z) ≠ 0` whenever `Im z ≠ 0`).
-4. `quadratic_derivative_truncation_has_ghost`: Every quadratic derivative truncation with
-   positive causal curvature has a negative-residue tachyonic ghost root.
-5. `spectral_frg_integrating_factor_nonneg`: Exact Herglotz cone invariance of the scale-invariant
-   spectral Wetterich integrating factor.
-6. `cq_pointwise_frequency_schur_tradeoff`: Pointwise-in-frequency Hermitian Schur-complement bound
-   with zero DC extrapolation.
-7. `herglotz_covariant_action_coercive_and_ghost_free`: Simultaneous global coercivity, Nevanlinna-
-   inverse ghost freedom, and exact open Herglotz window `0 < η < 2`.
+Seven lemmas about finite sums `∑ w_m / (μ_m - z)` with weights `w_m ≥ 0`, and about positive
+quadratic forms. Everything is for finitely many modes or finite matrices.
+
+1. `cq_spectral_schur_tradeoff`: a quadratic-form bound `D2 ≥ (1/4) C D0_inv Cᴴ`, taken as a
+   hypothesis, is preserved when both sides are multiplied by `V` and `Vᴴ`.
+2. `cq_bhattacharyya_visibility_bound`: the overlap of two pure states is at most the Bhattacharyya
+   overlap of the outcome distributions of any finite Kraus family.
+3. `pseudomode_zero_complex_ghosts`: `m² - z - c₀ - ∑ w_m / (μ_m - z)` has no zero off the real
+   axis.
+4. `quadratic_derivative_truncation_has_ghost`: `a₀ - a₁ z - a₂ z²` with positive coefficients has a
+   negative root at which the derivative is positive.
+5. `spectral_frg_integrating_factor_nonneg`: an explicit product of nonnegative factors is
+   nonnegative.
+6. `cq_pointwise_frequency_schur_tradeoff`: the determinant condition for a positive semidefinite
+   Hermitian form on `ℂ²`.
+7. `herglotz_covariant_action_coercive_and_ghost_free`: bounds for `∑ w_k λ / (λ + μ_k²)`, positive
+   imaginary part of `∑ w_k z / (μ_k² - z)` in the upper half-plane, and a convergence condition
+   for a separate power-law integral.
+
+See `docs/WHAT_IS_PROVED.md` for a plain list of every statement.
 -/
 
 @[expose] public section
@@ -40,12 +44,11 @@ private lemma dot_mulVec_eq_conjTranspose {P M : Type*} [Fintype P] [Fintype M]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
-/-- For any `M`-mode classical memory network with diffusion covariance `D2 : M × M`,
-    coupling `C : M × K`, inverse decoherence matrix `D0_inv : K × K` obeying the
-    CPTP Schur-complement bound `D2 ≥ (1/4) C D0_inv Cᴴ` as quadratic forms, and any
-    complex frequency-domain filter transfer matrix `V : P × M`, the filtered output
-    noise PSD `S_diff = V D2 Vᴴ` and effective backreaction susceptibility `χ = V C`
-    satisfy `S_diff ≥ (1/4) χ D0_inv χᴴ` with exact `M`-independent constant `1/4`. -/
+/-- Congruence preserves a quadratic-form bound. Suppose `Re u†(D2)u ≥ (1/4) Re u†(C D0_inv Cᴴ)u`
+    for all `u` (hypothesis `hCP`). Then, for any matrix `V`, the matrices `S_diff = V D2 Vᴴ` and
+    `chi = V C` satisfy the same bound with the same constant `1/4`. The bound `hCP` is assumed, not
+    derived from complete positivity, and `D0_inv` is an arbitrary matrix: it is not required to be
+    the inverse of anything. -/
 theorem cq_spectral_schur_tradeoff
     {M K P : Type*} [Fintype M] [Fintype K] [Fintype P]
     (D2 : Matrix M M ℂ) (C : Matrix M K ℂ) (D0_inv : Matrix K K ℂ) (V : Matrix P M ℂ)
@@ -74,13 +77,15 @@ theorem cq_spectral_schur_tradeoff
   rw [h1, h2]
   exact hCP u
 
-/-- For any quantum-to-classical Kraus instrument `{K_φ}_{φ ∈ Φ}` (`∑_φ K_φᴴ K_φ = 1`),
-    acting on two normalized quantum states `ψ₀, ψ₁` with induced classical outcome
-    distributions `p₀(φ) = ‖K_φ ψ₀‖²` and `p₁(φ) = ‖K_φ ψ₁‖²`:
-    1. The residual coherence obeys the exact Bhattacharyya fidelity bound
-       `‖∑_φ ⟨ψ₀ | K_φᴴ K_φ | ψ₁⟩‖ ≤ ∑_φ √(p₀(φ) p₁(φ))`.
-    2. The visibility loss is bounded below by the squared Hellinger distance:
-       `(1/2) ∑_φ (√p₀(φ) - √p₁(φ))² ≤ 1 - ‖∑_φ ⟨ψ₀ | K_φᴴ K_φ | ψ₁⟩‖`. -/
+/-- Let `K_φ` be finitely many matrices with `∑_φ K_φᴴ K_φ = 1`, let `ψ₀, ψ₁` be unit vectors, and
+    let `p₀(φ) = ‖K_φ ψ₀‖²`, `p₁(φ) = ‖K_φ ψ₁‖²`. Then
+    1. `‖∑_φ ⟨ψ₀ | K_φᴴ K_φ | ψ₁⟩‖ ≤ ∑_φ √(p₀(φ) p₁(φ))`;
+    2. `(1/2) ∑_φ (√p₀(φ) - √p₁(φ))² ≤ 1 - ‖∑_φ ⟨ψ₀ | K_φᴴ K_φ | ψ₁⟩‖`.
+
+    Because `∑_φ K_φᴴ K_φ = 1`, the sum `∑_φ ⟨ψ₀ | K_φᴴ K_φ | ψ₁⟩` is the overlap `⟨ψ₀ | ψ₁⟩` of the
+    input states and does not depend on the `K_φ`. The theorem therefore compares the overlap of two
+    pure states with the overlap of their outcome distributions. It does not bound a loss of
+    visibility caused by the measurement. -/
 theorem cq_bhattacharyya_visibility_bound
     {Φ H : Type*} [Fintype Φ] [Fintype H] [DecidableEq H]
     (K : Φ → Matrix H H ℂ)
@@ -162,12 +167,10 @@ theorem cq_bhattacharyya_visibility_bound
     ring
   exact ⟨h1, by linarith⟩
 
-/-- **Zero Complex Ghosts in Any Finite Causal Pseudomode Truncation:**
-    For any `M`-mode positive causal pseudomode self-energy
-    `Σ_M(z) = c₀ + ∑_m w_m / (μ_m - z)` (`c₀ ∈ ℝ`, `w_m ≥ 0`, `μ_m ∈ ℝ`),
-    the inverse propagator `D_M(z) = m² - z - Σ_M(z)` satisfies
-    `Im(D_M(z)) = -Im(z) * (1 + ∑_m w_m / ‖μ_m - z‖²)`, so `D_M(z) ≠ 0`
-    for every non-real `z ∈ ℂ` (`Im(z) ≠ 0`). -/
+/-- For real `m²`, `c₀`, `μ_m`, weights `w_m ≥ 0` and finitely many modes, the function
+    `D_M(z) = m² - z - (c₀ + ∑_m w_m / (μ_m - z))` satisfies
+    `Im D_M(z) = -Im z * (1 + ∑_m w_m / |μ_m - z|²)`. Hence `D_M(z) ≠ 0` whenever `Im z ≠ 0`. Zeros
+    on the real axis are not excluded, and nothing is said about their position or residue. -/
 theorem pseudomode_zero_complex_ghosts
     {M : Type*} [Fintype M]
     (m2 c0 : ℝ) (w μ : M → ℝ) (hw : ∀ i, 0 ≤ w i) (z : ℂ) (hz : z.im ≠ 0) :
@@ -200,11 +203,10 @@ theorem pseudomode_zero_complex_ghosts
   have hneg : -z.im = 0 := (mul_eq_zero.mp him0).resolve_right hfac
   exact hz (neg_eq_zero.mp hneg)
 
-/-- **Derivative-Expansion Ghost Inevitability (Quadratic Truncation `N = 2`):**
-    Any quadratic derivative truncation `P₂(z) = a₀ - a₁ z - a₂ z²` with physical
-    mass-squared `a₀ > 0`, `a₁ > 0`, and positive causal curvature `a₂ > 0`
-    inevitably has a strictly negative tachyonic ghost root `z_- < 0` with wrong-sign
-    derivative `P₂'(z_-) > 0` (negative propagator residue). -/
+/-- For `a₀, a₁, a₂ > 0` the quadratic polynomial `a₀ - a₁ z - a₂ z²` has a real root `z < 0` at
+    which its derivative `-(a₁ + 2 a₂ z)` is positive. In the physical reading the polynomial is an
+    inverse propagator truncated at second order, and such a root is a spacelike pole with a residue
+    of the wrong sign. Only degree two and these signs of the coefficients are covered. -/
 theorem quadratic_derivative_truncation_has_ghost
     {a0 a1 a2 : ℝ} (ha0 : 0 < a0) (ha1 : 0 < a1) (ha2 : 0 < a2) :
     ∃ z_ghost : ℝ,
@@ -233,13 +235,10 @@ theorem quadratic_derivative_truncation_has_ghost
     rw [hrew]
     linarith
 
-/-- **Exact Herglotz Cone Preservation (Spectral Wetterich Integrating Factor):**
-    For the scale-invariant Lorentzian spectral Wetterich PDE
-    `(2 - η) σ(x) + 2 x σ'(x) = g² (2 - η) B(x)` with causal Callan–Symanzik regulator,
-    its exact integrating-factor solution
-    `σ(x) = ((2 - η) / 2) * g² * x^{-(1 - η/2)} * ∫_{y ∈ (0, x)} y^{-η/2} B(y) dy`
-    is automatically nonnegative for every `x > 0` whenever `η < 2`, `g² ≥ 0`, and the
-    Cutkosky bubble `B(y) ≥ 0` on `(0, x)`. -/
+/-- If `η < 2`, `0 ≤ g2`, `0 < x` and `0 ≤ B` on `(0, x)`, then
+    `((2 - η) / 2) * g2 * x^(-(1 - η/2)) * ∫_{(0, x)} y^(-η/2) B(y) dy` is nonnegative, because
+    every factor is. In the intended application this expression solves a linear flow equation for a
+    spectral function. That it does so is not part of the statement. -/
 theorem spectral_frg_integrating_factor_nonneg
     {η g2 x : ℝ} (hη : η < 2) (hg2 : 0 ≤ g2) (hx : 0 < x)
     (B : ℝ → ℝ) (hB : ∀ y ∈ Set.Ioo (0 : ℝ) x, 0 ≤ B y) :
@@ -252,11 +251,10 @@ theorem spectral_frg_integrating_factor_nonneg
     exact mul_nonneg (Real.rpow_nonneg hy.1.le _) (hB y hy)
   exact mul_nonneg (mul_nonneg (mul_nonneg h1 hg2) h2) hint_nn
 
-/-- **Pointwise-in-Frequency Hermitian Schur-Complement Bound:**
-    If the frequency-resolved noise–decoherence spectral matrix
-    `M(ω) = [[D, (i/2) χ], [-(i/2) χ*, Γ]]` is positive semidefinite at a single
-    finite lock-in frequency `ω` (so `v† M(ω) v ≥ 0` for all `v ∈ ℂ²`), then
-    `D * Γ ≥ (1/4) * ‖χ‖²` at that frequency `ω` with zero extrapolation to DC (`ω = 0`). -/
+/-- If the Hermitian form with diagonal entries `D, Γ` and off-diagonal entry `(i/2) χ` is
+    nonnegative on `ℂ²` (hypothesis `hPSD`), then `(1/4) ‖χ‖² ≤ D * Γ`. This is the determinant
+    condition for a positive semidefinite `2 × 2` matrix. In the intended application the matrix is
+    taken at one fixed frequency; no frequency appears in the statement. -/
 theorem cq_pointwise_frequency_schur_tradeoff
     {D Γ : ℝ} (hD : 0 ≤ D) (hΓ : 0 ≤ Γ) (χ : ℂ)
     (hPSD : ∀ a b : ℂ,
@@ -339,13 +337,16 @@ theorem cq_pointwise_frequency_schur_tradeoff
         ring
       linarith
 
-/-- **Covariant Herglotz Operator — Simultaneous Coercivity, Ghost Freedom & Open Window:**
-    The covariant Herglotz kinetic operator `F(λ) = ∑ w_k λ / (λ + μ_k²)` (`w_k ≥ 0, μ_k² > 0`):
-    1. Global coercivity: `0 ≤ F(λ) ≤ ∑ w_k` for every `λ ≥ 0`.
-    2. Exact Nevanlinna-inverse ghost freedom: `H(z) = ∑ w_k z / (μ_k² - z)` obeys `Im H(z) > 0`,
-       `H(z) ≠ 0`, and `Im(-1 / H(z)) > 0` for every `z ∈ ℂ` with `Im z > 0`.
-    3. Exact open Herglotz window: for any `p2 > 0`, the full-line covariant spectral integral
-       `∫_{0}^{∞} (p2 / (p2 + s)) s^{-η/2} ds` converges iff `0 < η < 2`. -/
+/-- Three separate statements, for finitely many weights `w_k ≥ 0`, not all zero, and `μ2 k > 0`:
+    1. `0 ≤ ∑ w_k λ / (λ + μ2 k) ≤ ∑ w_k` for every `λ ≥ 0`. This is positivity and boundedness.
+       Coercivity in the usual sense, a lower bound that grows with `λ`, is not proved.
+    2. `H(z) = ∑ w_k z / (μ2 k - z)` satisfies `Im H(z) > 0`, `H(z) ≠ 0` and `Im(-1 / H(z)) > 0`
+       for every `z` with `Im z > 0`.
+    3. For `p2 > 0` the function `(p2 / (p2 + s)) s^(-η/2)` is integrable on `(0, ∞)` iff
+       `0 < η < 2`. This is about a different, continuous density; it is not linked to the finite
+       sum in 1 and 2.
+
+    No action functional or covariant operator is defined. -/
 theorem herglotz_covariant_action_coercive_and_ghost_free
     {M : ℕ} (w μ2 : Fin M → ℝ)
     (hw : ∀ k, 0 ≤ w k) (hμ : ∀ k, 0 < μ2 k) (hpos : ∃ k₀, 0 < w k₀) :

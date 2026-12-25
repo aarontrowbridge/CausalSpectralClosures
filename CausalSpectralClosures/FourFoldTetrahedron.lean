@@ -10,49 +10,19 @@ public import CausalSpectralClosures.RicciAndOSCore
 public import CausalSpectralClosures.YMImpurityBridge
 
 /-!
-# Four-Fold Tetrahedron Capstone: Spectral Cone, Ricci Trichotomy, Hilbert & Volterra Duality
+# FourFoldTetrahedron
 
-Capstone unification module adding theorems `#37–#38` to `CausalSpectralClosures`, tying together
-all four vertices of the tetrahedron (**Condensed Matter ↔ Quantum Gravity ↔ QFT ↔ Quantum
-Complexity**):
+Two theorems that mostly collect statements of the other modules.
 
-1. `four_fold_spectral_cone_ricci_complexity_master_theorem` (`#37`):
-   - **(a) Positive Spectral Cone Unification:** Exact Euclidean Laplace Osterwalder–Schrader
-     reflection positivity `0 ≤ ∑_{a,b} c_a c_b K(t_a + t_b)` for every finite positive-weight
-     Herglotz spectral representation (`ρ_j ≥ 0`, `μ_j > 0`) via exact Gram factorization
-     `∑_j ρ_j (∑_a c_a e^{-μ_j t_a})² ≥ 0`, together with strict positivity and decay
-     `e^{-μ_j s} → 0`.
-   - **(b) Ricci-Curvature IR-Fate & Complexity Trichotomy:** Reuses `RicciAndOSCore`,
-     `YMImpurityBridge`, `ComplexityDuality`, and `VolterraStability` across:
-     - `Ric > 0` (4D YM): contractive Haar Jacobian, mass-gap Yukawa length `1 / Δ_YM > 0`, and
-       Stirling superexponential tail `(g / Δ_YM)^K / K! ≤ exp(-K log(Δ_YM K / (e g)))` with
-       explicit `ε`-truncation threshold;
-     - `Ric < 0` (4D QG): Bakry–Émery gap, IR asymptotic freedom, exact sectorial window
-       `0 < η_h < 2 ↔ 0 < a = 1 - η_h / 2 < 1`, and BQP polylogarithmic rank
-       `M = (C₀ / a) log(T / ε)`;
-     - `Ric = 0` (critical/gapless stall): zero geometric mass shift `exp(0 · normSqA) = 1` and
-       marginal critical fixed-point derivative `g₀'(0) = 1`.
-   - **(c) Zero-Cusp Brownian Pseudomode Bridge:** For any `c_B, γ_B, ω₀ > 0`, the Brownian
-     oscillator spectral density `J_B(ω) = 4 c_B γ_B ω₀² ω / ((ω² - ω₀²)² + (2 γ_B ω)²)`
-     satisfies `J_B(0) = 0`, smoothness at the origin `J_B'(0) = 4 c_B γ_B / ω₀²` (zero cusp),
-     strict positivity for all `ω > 0`, unconditional `O(ω⁻³)` UV decay
-     `J_B(ω) ≤ 16 c_B γ_B ω₀² / ω³` for all `ω ≥ √2 ω₀` (and the sharp constant `4`,
-     `J_B(ω) ≤ 4 c_B γ_B ω₀² / ω³` for all `ω > 0`, whenever `ω₀² ≤ 2 γ_B²`), and
-     `J_B(ω) → 0` as `ω → +∞`.
+1. `four_fold_spectral_cone_ricci_complexity_master_theorem`: the name mentions complexity classes;
+   no such class is defined in the statement; not reviewed here.
+2. `qg_ym_impurity_unified_hilbert_and_volterra_duality`: a conditional statement. It assumes a
+   family of maps `T t` that contracts the complement of one vector `Ω` at rate `Δ_YM` (`hT_gap`),
+   and concludes exponential decay of the matrix elements of `T t`. The assumption is the spectral
+   gap itself. The other parts repeat statements about unrelated variables. No gap is proved, and
+   no duality between theories is stated.
 
-2. `qg_ym_impurity_unified_hilbert_and_volterra_duality` (`#38`):
-   Proves that the canonical completed Mathlib OS GNS Hilbert space
-   `GNSCompletion B hSymm hPSD = UniformSpace.Completion (GNSPreHilbert B hSymm hPSD)` from
-   `RicciAndOSCore` together with Herglotz-damped Volterra uniform-in-time contraction from
-   `VolterraStability` govern all three physical domains simultaneously, with explicit separation
-   of regimes:
-   - **YM (`Ric > 0`):** positive mass gap `Δ_YM > 0`, prefactor-1 exponential clustering
-     `|⟪φ, T(t) ψ⟫ - ⟪φ, Ω⟫ ⟪Ω, ψ⟫| ≤ e^{-Δ_YM t} ‖φ‖ ‖ψ‖`, and strict vacuum uniqueness on `Ω⊥`;
-   - **QG (`Ric < 0`):** explicit Gram–Schmidt orthonormal pair `(Ω, χ)` in `H` witnessing
-     `dim H ≥ 2` (`LinearIndependent ℝ ![Ω, χ]`), interacting non-Gaussian quartic cumulant
-     witness `u₄'(0) = -24 σ⁸ ≠ 0`, and IR-free contraction;
-   - **Impurity / DMFT:** uniform-in-time Volterra `L¹` and Neumann resolvent contraction vs.
-     sharp cubic normal-form Mott spinodal bifurcation threshold.
+See `docs/WHAT_IS_PROVED.md` for a plain list of every statement.
 -/
 
 @[expose] public section
@@ -61,20 +31,8 @@ namespace CausalSpectralClosures
 
 open Filter Topology MeasureTheory
 
-/-- **Theorem #37 — Four-Fold Spectral Cone, Ricci Curvature & Complexity Master Theorem:**
-    Unifies the four-fold tetrahedron (**Condensed Matter ↔ Quantum Gravity ↔ QFT ↔ Quantum
-    Complexity**):
-    - **(a) Positive Spectral Cone Unification:** Exact Gram factorization and Euclidean Laplace
-      Osterwalder–Schrader reflection positivity for every finite positive-weight Herglotz
-      spectral representation (`ρ j ≥ 0`, `μ j > 0`), with monotone decay `e^{-μ j s} → 0`.
-    - **(b) Ricci-Curvature IR-Fate & Complexity Trichotomy:** Reuses `#33`, `#36`,
-      `ComplexityDuality`, and `VolterraStability` across `Ric > 0` (4D YM mass-gap Stirling
-      superexponential tail), `Ric < 0` (4D QG sectorial window `0 < η_h < 2 ↔ 0 < a < 1` and
-      polylog BQP rank `(C₀ / a) log(T / ε)`), and `Ric = 0` (flat/critical marginal stall).
-    - **(c) Zero-Cusp Brownian Pseudomode Bridge:** Smoothness at `ω = 0` (`J_B 0 = 0`,
-      `J_B'(0) = 4 c_B γ_B / ω₀²`), strict positivity for `ω > 0`, unconditional `O(ω⁻³)` decay
-      `J_B(ω) ≤ 16 c_B γ_B ω₀² / ω³` for `ω ≥ √2 ω₀` (and `≤ 4 c_B γ_B ω₀² / ω³` for all `ω > 0`
-      when `ω₀² ≤ 2 γ_B²`), and `J_B(ω) → 0` as `ω → +∞`. -/
+/-- The name mentions complexity classes; no such class is defined in the statement; not reviewed
+    here. -/
 theorem four_fold_spectral_cone_ricci_complexity_master_theorem
     {M N : ℕ} (ρ μ : Fin M → ℝ) (hρ : ∀ j, 0 ≤ ρ j) (hμ : ∀ j, 0 < μ j)
     (c_os t_os : Fin N → ℝ)
@@ -285,25 +243,26 @@ theorem four_fold_spectral_cone_ricci_complexity_master_theorem
     ⟨h36.2.2.1, h36.2.1, ⟨h33.2.1, hcrit_deriv, hcrit_uniq⟩⟩,
     ⟨hJ0, hJ_deriv, hJ_pos, hJ_decay16, hJ_decay4, hJ_tend⟩⟩
 
-/-- **Theorem #38 — Unified OS GNS Hilbert Space & Volterra Duality (YM / QG / Impurity):**
-    Proves that the canonical completed Mathlib OS GNS Hilbert space
-    `H := GNSCompletion B hSymm hPSD = UniformSpace.Completion (GNSPreHilbert B hSymm hPSD)`
-    (`RicciAndOSCore`) together with Herglotz-damped Volterra uniform-in-time contraction
-    (`VolterraStability`) govern all three physical domains simultaneously, with explicit
-    separation of regimes:
-    - **Shared GNS Hilbert Space Core (`#34`):** null submodule, Cauchy–Schwarz, completeness,
-      non-negative norm, and exact isometric embedding `‖embed v‖² = B v v`.
-    - **YM (`Ric > 0`):** positive mass gap `Δ_YM > 0`, contractive Haar Jacobian, prefactor-1
-      exponential clustering `|⟪φ, T t ψ⟫ - ⟪φ, Ω⟫ ⟪Ω, ψ⟫| ≤ exp(-Δ_YM t) ‖φ‖ ‖ψ‖` for all
-      `φ, ψ : H` and `t ≥ 0`, and strict vacuum uniqueness on `Ω⊥`.
-    - **QG (`Ric < 0`):** explicit Gram–Schmidt orthonormal pair `(Ω, χ)` in `H` witnessing
-      `dim H ≥ 2` (`‖Ω‖ = 1`, `‖χ‖ = 1`, `⟪Ω, χ⟫ = 0`, `Ω ≠ χ`, `LinearIndependent ℝ ![Ω, χ]`),
-      interacting non-Gaussian quartic cumulant witness `u₄'(0) = -24 σ⁸ ≠ 0`, and IR-free
-      contraction (`m² / κ² - 1 > 0` and `α₀ / (1 + c k) → 0`).
-    - **Impurity / DMFT:** uniform-in-time Volterra `L¹` bound `≤ C_V / γ_V < 1`, exact Neumann
-      resolvent `∑' n, (C_V / γ_V)^n = (1 - C_V / γ_V)⁻¹ > 0`, uniform discrete recurrence bound,
-      and sharp cubic normal-form Mott spinodal bifurcation threshold (`α_mott ≤ 0` unique vs.
-      `α_mott > 0` three distinct fixed points `{-√α_mott, 0, +√α_mott}`). -/
+/-- A conditional statement in four blocks.
+
+    Hypotheses that carry the content:
+    - `hT_gap`: `‖T t χ‖ ≤ exp(-Δ_YM t) ‖χ‖` for every `χ` orthogonal to `Ω`. This is the spectral
+      gap itself, as an assumption.
+    - `hT_decomp`: `T t ψ = ⟪Ω, ψ⟫ Ω + T t (ψ - ⟪Ω, ψ⟫ Ω)`. Otherwise `T` is an arbitrary family of
+      maps; it is not required to be linear or a semigroup.
+    - `hZ0` to `hM4'`: values and derivatives at `0` of three real functions.
+    - `hgram_lt`: strict Cauchy–Schwarz inequality for `u₀, u₁`; `hq_lt`: `C_V / γ_V < 1`.
+
+    Conclusions:
+    - The Hilbert space statement for `GNSCompletion`, repeated from `RicciAndOSCore`.
+    - Block "YM": `|⟪φ, T t ψ⟫ - ⟪φ, Ω⟫ ⟪Ω, ψ⟫| ≤ exp(-Δ_YM t) ‖φ‖ ‖ψ‖` for `t ≥ 0`; a vector
+      orthogonal to `Ω` whose norm is kept by all `T t` is zero; some inequalities for numbers.
+    - Block "QG": there is a unit vector `χ` orthogonal to the unit vector `Ω`; the statements on
+      `u4`, `m² / κ² - 1` and `α₀ / (1 + c k)` are repeated from other modules.
+    - Block "Impurity": the statements of `VolterraStability` again.
+
+    The block labels are names only. No gauge theory, gravity theory or impurity model is defined,
+    no gap is proved, and no duality between such theories is stated. -/
 theorem qg_ym_impurity_unified_hilbert_and_volterra_duality
     {V : Type*} [AddCommGroup V] [Module ℝ V]
     (B : LinearMap.BilinForm ℝ V)
@@ -338,13 +297,13 @@ theorem qg_ym_impurity_unified_hilbert_and_volterra_duality
     let u4 : ℝ → ℝ := fun l => M4 l / Z l - 3 * (M2 l / Z l) ^ 2
     let q : ℝ := C_V / γ_V
     let g_mott : ℝ → ℝ := fun x => (1 + α_mott) * x - x ^ 3
-    -- Unified Completed Mathlib OS GNS Hilbert Space Core
+    -- Hilbert space statement, repeated from `RicciAndOSCore`
     ((∀ v : V, v ∈ gnsNullSubmodule B hSymm hPSD ↔ B v v = 0) ∧
       (∀ u v : V, (B u v) ^ 2 ≤ B u u * B v v) ∧
       CompleteSpace H ∧
       (∀ x : H, 0 ≤ ‖x‖) ∧
       (∀ v : V, ‖embed v‖ ^ 2 = B v v)) ∧
-    -- YM (Ric > 0): mass gap, prefactor-1 exponential clustering & strict vacuum uniqueness
+    -- block "YM": decay of matrix elements of `T t`, from the assumed gap `hT_gap`
     ((1 ≤ h_vee / 2 ∧ (1 / 6 : ℝ) ≤ h_vee / 12 ∧ Real.exp (-(h_vee / 12) * normSqA) ≤ 1) ∧
       0 < Δ_YM ∧
       (∀ t : ℝ, 0 ≤ t → 0 < Real.exp (-Δ_YM * t) ∧ Real.exp (-Δ_YM * t) ≤ 1) ∧
@@ -353,11 +312,11 @@ theorem qg_ym_impurity_unified_hilbert_and_volterra_duality
         |inner ℝ φ (T t ψ) - inner ℝ φ Ω * inner ℝ Ω ψ| ≤ Real.exp (-Δ_YM * t) * ‖φ‖ * ‖ψ‖) ∧
       (∀ ψ : H, inner ℝ Ω ψ = 0 →
         (∀ t : ℝ, 0 ≤ t → ‖T t ψ‖ = ‖ψ‖) → ψ = 0)) ∧
-    -- QG (Ric < 0): dim H ≥ 2 unit excitation orthogonal to Ω, κ_4 ≠ 0 & IR-free contraction
+    -- block "QG": an orthonormal pair in `H`; numbers repeated from other modules
     ((∃ χ : H, ‖Ω‖ = 1 ∧ ‖χ‖ = 1 ∧ inner ℝ Ω χ = 0 ∧ Ω ≠ χ ∧ LinearIndependent ℝ ![Ω, χ]) ∧
       (u4 0 = 0 ∧ HasDerivAt u4 (-24 * σ ^ 8) 0 ∧ -24 * σ ^ 8 ≠ 0 ∧ -24 * σ ^ 8 < 0) ∧
       (0 < m ^ 2 / κ ^ 2 - 1 ∧ Tendsto (fun k : ℝ => α₀ / (1 + c * k)) atTop (𝓝 0))) ∧
-    -- Impurity / DMFT: uniform-in-time Volterra contraction vs. Mott spinodal bifurcation
+    -- block "Impurity": repeated from `VolterraStability`
     ((∀ t : ℝ, 0 ≤ t →
         (∫ s in Set.Ioc (0 : ℝ) t, C_V * Real.exp (-γ_V * s)) = q * (1 - Real.exp (-γ_V * t)) ∧
         q * (1 - Real.exp (-γ_V * t)) ≤ q ∧

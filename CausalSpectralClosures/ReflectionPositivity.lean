@@ -5,32 +5,29 @@ public import Mathlib
 set_option autoImplicit false
 
 /-!
-# Osterwalder–Schrader Reflection Positivity & Constructive LVE Bounds
+# Positivity of two-point sums, and Gaussian measures
 
-Foundational theorems governing Euclidean Osterwalder–Schrader reflection positivity,
-Hilbert-space reconstruction, interacting non-perturbative stability, and Loop-Vertex
-Expansion (LVE) resolvent control for positive Herglotz closures:
-1. `herglotz_os_reflection_positivity_and_idg_stelle_violation`: Exact OS positivity for
-   every finite Herglotz closure vs. strict 1×1 Stelle and 2×2 entire-IDG violations.
-2. `os_n_point_gram_positivity_hierarchy`: All-`n`-point reflection Gram positivity
-   `∑ c_a c_b ⟪v_a, v_b⟫ = ‖∑ c_a v_a‖² ≥ 0`.
-3. `interacting_herglotz_all_n_os_positivity_and_stability`: Two-sided Jensen stability
-   `0 < exp(-λ E[V]) ≤ Z(λ) ≤ 1` and all-`n` interacting OS positivity.
-4. `constructive_lve_resolvent_bound_herglotz_vs_ghost`: Uniform LVE resolvent contraction
-   `‖(1 - i √λ a)⁻¹‖ ≤ 1` for Herglotz vs. real-axis ghost pole breakdown.
-5. `interacting_herglotz_nontrivial_s4_connected`: Non-triviality `u₄'(0) = -24 σ⁸ < 0`
-   of the connected 4-point Schwinger function.
-6. `weak_limit_os_positivity_and_sdiff_inheritance`: Weak-limit closure of OS positivity
-   and invariance inheritance across asymptotically equivalent measures.
-7. `concrete_mathlib_gaussian_measure_os_and_exponential_integrability`: Concrete Mathlib
-   `ProbabilityTheory.gaussianReal` / `MeasureTheory.Measure.pi` Bochner exponential
-   integrability (`∫ exp(α|h|) dμ ≤ 2 exp(α² v/2)`) and coupled 2-site Fubini OS
-   reflection positivity (`0 ≤ ∫ F(Z₀ + Z₊) F(Z₀ + Z₋) d(μ₀ ⊗ μ₁ ⊗ μ₁)`).
-8. `infinite_dim_mathlib_interacting_gaussian_sobolev_os_measure`: Genuine infinite-dimensional
-   Borel probability measures on `ℕ → ℝ` via Mathlib's `Measure.infinitePi` and
-   `Measure.withDensity`, with a.e. weighted Sobolev `H^{-s}` support via Tonelli,
-   unconditional interacting partition function bounds `0 < Z ≤ 1 < ⊤`, and interacting
-   infinite-dimensional coupled Fubini OS reflection positivity.
+Eight statements related to Osterwalder–Schrader reflection positivity. The last two construct
+Gaussian measures with Mathlib and are the most substantial. The others are about finite sums, real
+numbers or real sequences. No quantum field theory is constructed.
+
+1. `herglotz_os_reflection_positivity_and_idg_stelle_violation`: `∑ c_a c_b S(τ_a + τ_b) ≥ 0` for
+   `S(τ) = ∑ w_k e^(-ω_k τ)` with `w_k ≥ 0`; two explicit functions for which such a condition
+   fails.
+2. `os_n_point_gram_positivity_hierarchy`: a Gram matrix in a real inner product space is positive.
+3. `interacting_herglotz_all_n_os_positivity_and_stability`: Jensen's inequality for a finite
+   probability vector.
+4. `constructive_lve_resolvent_bound_herglotz_vs_ghost`: `|(1 - i √λ a)⁻¹| ≤ 1` for real `a`.
+5. `interacting_herglotz_nontrivial_s4_connected`: the derivative at `0` of
+   `M₄/Z - 3 (M₂/Z)²`, given the values and derivatives of `Z, M₂, M₄` at `0`.
+6. `weak_limit_os_positivity_and_sdiff_inheritance`: limits of nonnegative real sequences.
+7. `concrete_mathlib_gaussian_measure_os_and_exponential_integrability`: an exponential moment bound
+   for a real Gaussian, and `E[F(Z₀ + Z₊) F(Z₀ + Z₋)] ≥ 0` for independent Gaussians.
+8. `infinite_dim_mathlib_interacting_gaussian_sobolev_os_measure`: product Gaussian measures on
+   `ℕ → ℝ`, reweighting by `exp(-V)` with `V ≥ 0`, and positivity of a reflected product when the
+   two halves are coupled only through a common boundary variable.
+
+See `docs/WHAT_IS_PROVED.md` for a plain list of every statement.
 -/
 
 @[expose] public section
@@ -39,13 +36,16 @@ namespace CausalSpectralClosures
 
 open Complex BigOperators Filter Topology
 
-/-- **Constructive Osterwalder–Schrader Reflection Positivity & Violation by Stelle & IDG:**
-    1. Every finite-rank causal Herglotz closure `S₂(τ) = ∑ w_k e^{-ω_k τ}` (`w_k ≥ 0`) satisfies
-       exact Osterwalder–Schrader reflection positivity `∑_{a,b} c_a c_b S₂(τ_a + τ_b) ≥ 0`
-       for arbitrary test vectors `c_a` and Euclidean times `τ_a`.
-    2. Stelle higher-derivative gravity (`e^{-ω₀ τ} - (4/3) e^{-ω_g τ}`) violates 1×1 OS positivity.
-    3. Entire-function non-local IDG (`e^{-c τ²}`) violates the 2×2 OS reflection determinant
-       strictly for every pair of distinct Euclidean times `τ₁ ≠ τ₂`. -/
+/-- Three separate statements:
+    1. For `w_k ≥ 0` the finite sum `S(τ) = ∑ w_k e^(-ω_k τ)` satisfies
+       `∑_{a,b} c_a c_b S(τ_a + τ_b) ≥ 0` for all real `c_a` and `τ_a`. This is the two-point form
+       of Osterwalder–Schrader reflection positivity.
+    2. `e^0 - (4/3) e^0 < 0`, that is `1 - 4/3 < 0`. In the physical reading this is the value at
+       time zero of a difference of two exponentials, as in a higher-derivative propagator.
+    3. For `c_idg > 0` and `τ1 ≠ τ2` the function `e^(-c τ²)` violates the `2 × 2` determinant
+       condition that 1 would imply.
+
+    The gravity models in the name are not defined; 2 and 3 are about these explicit functions. -/
 theorem herglotz_os_reflection_positivity_and_idg_stelle_violation
     {M N : ℕ} (w ω : Fin M → ℝ) (hw : ∀ k, 0 ≤ w k)
     (c τ : Fin N → ℝ)
@@ -103,10 +103,10 @@ theorem herglotz_os_reflection_positivity_and_idg_stelle_violation
     have hlt := Real.exp_lt_exp.mpr hexp_lt
     linarith
 
-/-- **All-`n`-Point Osterwalder–Schrader Reflection Gram Positivity:**
-    In any real inner-product / Hilbert space `H` reconstructed from OS reflection positivity,
-    the `2n`-point reflection form `∑_{a,b} c_a c_b ⟪v_a, v_b⟫` equals `‖∑_a c_a • v_a‖² ≥ 0`
-    for arbitrary `n`-point time-ordered states `v_a ∈ H` and test amplitudes `c_a ∈ ℝ`. -/
+/-- In a real inner product space, `∑_{a,b} c_a c_b ⟪v_a, v_b⟫ = ⟪∑ c_a v_a, ∑ c_b v_b⟫ ≥ 0` for
+    finitely many vectors `v_a` and real numbers `c_a`. The inner product space is given. No
+    Schwinger functions appear and no Hilbert space is reconstructed here; for a construction see
+    `GNSCompletion` in `RicciAndOSCore`. -/
 theorem os_n_point_gram_positivity_hierarchy
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     {N : ℕ} (v : Fin N → H) (c : Fin N → ℝ) :
@@ -125,12 +125,11 @@ theorem os_n_point_gram_positivity_hierarchy
   rw [heq]
   exact real_inner_self_nonneg
 
-/-- **Glimm–Jaffe Interacting OS Reflection Positivity & Non-Perturbative Stability:**
-    For any normalized OS-positive probability weights `p_i ≥ 0` (`∑ p_i = 1`), non-negative
-    local interaction `V_i ≥ 0`, and coupling `λ ≥ 0`, the non-perturbative partition function
-    `Z(λ) = ∑ p_i exp(-λ V_i)` obeys the exact two-sided Jensen stability bound
-    `0 < exp(-λ E[V]) ≤ Z(λ) ≤ 1`, and the normalized interacting `τ = 0`-factorized
-    OS expectation `(∑ w_k (A F)_k²) / Z(λ) ≥ 0` holds to all orders `n ≥ 1`. -/
+/-- Finite sums only. For a probability vector `p`, numbers `V_i ≥ 0` and `lam ≥ 0`, the sum
+    `Z = ∑ p_i exp(-lam V_i)` satisfies `0 < exp(-lam ∑ p_i V_i) ≤ Z ≤ 1` (Jensen's inequality). The
+    last part says `(∑ w_k (AF k)²) / Z ≥ 0` for `w_k ≥ 0`. There `w` and `AF` are unrelated to `p`
+    and `V`, so it only says that a nonnegative number divided by `Z` is nonnegative. No measure on
+    fields and no `n`-point function appears. -/
 theorem interacting_herglotz_all_n_os_positivity_and_stability
     {N : ℕ} (p V : Fin N → ℝ) (hp : ∀ i, 0 ≤ p i) (hp_sum : ∑ i : Fin N, p i = 1)
     (hV : ∀ i, 0 ≤ V i) {lam : ℝ} (hlam : 0 ≤ lam)
@@ -178,12 +177,10 @@ theorem interacting_herglotz_all_n_os_positivity_and_stability
     div_nonneg (Finset.sum_nonneg fun k _ => mul_nonneg (hw k) (sq_nonneg _)) hZ_pos.le
   exact ⟨hexp_pos, hjensen, hZ_le_one, hos⟩
 
-/-- **Constructive Loop-Vertex Expansion (LVE) Resolvent Bound vs. Ghost Breakdown:**
-    1. For any positive Herglotz covariance (`a ∈ ℝ`), the Rivasseau LVE resolvent
-       `(1 - i √λ a)⁻¹` satisfies `‖(1 - i √λ a)⁻¹‖ ≤ 1` and `‖((1 - i √λ a)⁻¹)^n‖ ≤ 1`
-       uniformly for all `λ > 0`, `a ∈ ℝ`, `n ∈ ℕ`.
-    2. For a negative-eigenvalue Stelle ghost (`c_ghost > 0`), the LVE denominator
-       `1 + √(λ c_ghost) σ` vanishes at the real auxiliary field `σ_* = -1 / √(λ c_ghost)`. -/
+/-- A statement about numbers. For real `a` and `lam > 0` the complex number `1 - i √lam a` has
+    absolute value at least `1`, so its inverse and the powers of its inverse have absolute value at
+    most `1`. For `c_ghost > 0` the real equation `1 + √(lam c_ghost) σ = 0` has a solution. No
+    operator and no loop vertex expansion is defined. -/
 theorem constructive_lve_resolvent_bound_herglotz_vs_ghost
     {lam a c_ghost : ℝ} (hlam : 0 < lam) (hc : 0 < c_ghost) (n : ℕ) :
     ‖((1 : ℂ) - Complex.I * ((Real.sqrt lam * a : ℝ) : ℂ))⁻¹‖ ≤ 1 ∧
@@ -209,12 +206,11 @@ theorem constructive_lve_resolvent_bound_herglotz_vs_ghost
   field_simp [hne]
   ring
 
-/-- **Non-Triviality of the Interacting Herglotz 4-Point Connected Schwinger Function:**
-    For any smooth family of interacting moments `Z(λ), M₂(λ), M₄(λ)` matching Gaussian moments
-    at `λ = 0` (`Z(0) = 1, M₂(0) = σ², M₄(0) = 3 σ⁴`) with exact quartic derivatives
-    `Z'(0) = -3 σ⁴`, `M₂'(0) = -15 σ⁶`, `M₄'(0) = -105 σ⁸`, the connected 4-point Schwinger
-    function `u₄(λ) = M₄(λ)/Z(λ) - 3 (M₂(λ)/Z(λ))²` satisfies `u₄(0) = 0` and exact tree-level
-    derivative `u₄'(0) = -24 σ⁸ < 0` for every `σ > 0`. -/
+/-- Suppose three real functions `Z, M2, M4` have the values `1, σ², 3σ⁴` and the derivatives
+    `-3σ⁴, -15σ⁶, -105σ⁸` at `0` (hypotheses `hZ0` to `hM4'`). Then `u4 = M4/Z - 3 (M2/Z)²`
+    satisfies `u4(0) = 0` and `u4'(0) = -24 σ⁸ < 0`. This is the quotient rule. The assumed numbers
+    are those of the moments of one centred Gaussian variable of variance `σ²` with weight
+    `exp(-λ x⁴)`; that is not proved here. No field theory or Schwinger function is constructed. -/
 theorem interacting_herglotz_nontrivial_s4_connected
     {σ : ℝ} (hσ : 0 < σ)
     (Z M2 M4 : ℝ → ℝ)
@@ -259,12 +255,13 @@ theorem interacting_herglotz_nontrivial_s4_connected
     linarith
   exact ⟨hu0, hdu4, hneg⟩
 
-/-- **Weak-Limit OS Reflection Positivity & Symmetry Inheritance:**
-    1. Weak-limit closure of Osterwalder–Schrader reflection positivity: any convergent sequence
-       `R_J → R_∞` with `R_J ≥ 0` at every scale `J` satisfies `R_∞ ≥ 0`.
-    2. Simultaneous OS + invariance inheritance across asymptotically equivalent measures:
-       if `E_HC J ≥ 0`, `E_HC J → E_inf`, `|E_FMR J - E_HC J| → 0`, and `Δ_mSTI J → 0`, then
-       `E_FMR J → E_inf`, `0 ≤ E_inf`, and `Δ_mSTI J → 0`. -/
+/-- Facts about sequences of real numbers:
+    1. a limit of nonnegative numbers is nonnegative;
+    2. if `E_HC J ≥ 0`, `E_HC J → E_inf` and `|E_FMR J - E_HC J| → 0`, then `E_FMR J → E_inf` and
+       `E_inf ≥ 0`.
+
+    The last conclusion, `Δ_mSTI J → 0`, repeats the hypothesis `hmsti`. The names refer to weak
+    limits of measures and to symmetry identities; neither appears in the statement. -/
 theorem weak_limit_os_positivity_and_sdiff_inheritance
     (R_J E_HC E_FMR Δ_mSTI : ℕ → ℝ) (R_inf E_inf : ℝ)
     (hR_nn : ∀ J : ℕ, 0 ≤ R_J J)
@@ -287,16 +284,16 @@ theorem weak_limit_os_positivity_and_sdiff_inheritance
   exact ⟨hR_inf, hFMR, hE_inf, hmsti⟩
 
 open MeasureTheory in
-/-- Concrete Mathlib `MeasureTheory.Measure` instantiation on `ProbabilityTheory.gaussianReal`
-    and `MeasureTheory.Measure.pi`:
-    1. `IsProbabilityMeasure (ProbabilityTheory.gaussianReal 0 v)` for all `v : NNReal`.
-    2. Bochner exponential integrability:
-       `∫ h, exp (α * |h|) ∂(gaussianReal 0 v) ≤ 2 * exp (α² * v / 2)`.
-    3. Coupled 2-site Lebesgue–Bochner Osterwalder–Schrader reflection positivity:
-       for coupled positive- and negative-time Gaussian fields `(h₊, h₋) = (Z₀ + Z₊, Z₀ + Z₋)` with
-       non-negative Herglotz cross-covariance `Cov(h₊, h₋) = v₀ ≥ 0` and variance `v₀ + v₁`,
-       `0 ≤ ∫ F(Z₀ + Z₊) * F(Z₀ + Z₋) ∂(μ₀ × (μ₁ × μ₁))` by Fubini factorization.
-    4. Concrete `N`-site cylinder product probability measure `Measure.pi`. -/
+/-- Four statements about Mathlib's real Gaussian measure `gaussianReal 0 v`:
+    1. It is a probability measure (a Mathlib instance).
+    2. `exp(α |h|)` is integrable and `∫ exp(α |h|) ≤ 2 exp(α² v / 2)`.
+    3. If `Z₀` has variance `v₀`, `Z₊` and `Z₋` have variance `v₁`, all three are independent, and
+       `F(Z₀ + Z₊) F(Z₀ + Z₋)` is integrable, then its expectation is nonnegative. Given `Z₀`, the
+       expectation is a square.
+    4. The product of `N` copies is a probability measure (a Mathlib instance).
+
+    Statement 3 is reflection positivity in the simplest case: each side of the reflection is one
+    real random variable. -/
 theorem concrete_mathlib_gaussian_measure_os_and_exponential_integrability :
     (∀ v : NNReal, MeasureTheory.IsProbabilityMeasure (ProbabilityTheory.gaussianReal 0 v)) ∧
     (∀ (v : NNReal) (α : ℝ),
@@ -387,27 +384,22 @@ theorem concrete_mathlib_gaussian_measure_os_and_exponential_integrability :
     infer_instance
 
 open MeasureTheory in
-/-- **Infinite-Dimensional Mathlib Interacting Gaussian Sobolev & OS Measure**:
-Constructs genuine infinite-dimensional Borel probability measures on `ℕ → ℝ` using Mathlib's
-`MeasureTheory.Measure.infinitePi` and `MeasureTheory.Measure.withDensity`:
-1. **Concrete infinite-dimensional Gaussian probability measure**: For any mode-variance sequence
-   `v : ℕ → NNReal`, `μG := Measure.infinitePi (fun n => gaussianReal 0 (v n))` is a Borel
-   probability measure on `ℕ → ℝ`.
-2. **Almost-everywhere 4D Sobolev `H^{-s}` support via Tonelli (`lintegral_tsum`)**: For any
-   non-negative Sobolev weights `w : ℕ → ℝ` with `∑' n, ENNReal.ofReal (w n * v n) < ⊤`,
-   the Sobolev squared-norm `x ↦ ∑' n, ENNReal.ofReal (w n * (x n)^2)` has finite `μG`-expectation
-   and is therefore finite `μG`-almost everywhere.
-3. **Concrete interacting non-Gaussian Borel probability measure (`Measure.withDensity`)**: For
-   any measurable non-negative interaction `V : (ℕ → ℝ) → ℝ`, the Boltzmann weight
-   `wV x := ENNReal.ofReal (Real.exp (-V x))` has strictly positive finite partition function
-   `0 < Z ≤ 1 < ⊤` unconditionally, `μ_int := Z⁻¹ • μG.withDensity wV` is a Borel probability
-   measure on `ℕ → ℝ`, and `μ_int` inherits `μ_int`-a.e. Sobolev finiteness via `μ_int ≪ μG`.
-4. **Interacting infinite-dimensional coupled Fubini OS Reflection Positivity**: On the product
-   space `(ℕ → ℝ) × ((ℕ → ℝ) × (ℕ → ℝ))` equipped with `μ₀.prod (μ₁.prod μ₁)` (boundary-slice
-   and positive- and negative-time half-space infinite-dimensional Gaussian fields), any bounded
-   measurable observable `F` and non-negative measurable boundary and half-space interactions
-   `V₀, V₊` satisfy exact reflection positivity
-   `0 ≤ ∫ (F p.1 p.2.1 * F p.1 p.2.2) * exp(-(V₀ p.1 + V₊ p.1 p.2.1 + V₊ p.1 p.2.2))`. -/
+/-- Statements about product Gaussian measures on `ℕ → ℝ`, built with Mathlib's `Measure.infinitePi`
+and `Measure.withDensity`:
+1. For any sequence of variances `v`, `μG = infinitePi (fun n => gaussianReal 0 (v n))` is a
+   probability measure (a Mathlib instance).
+2. If `w n ≥ 0` and `∑ w n * v n < ∞`, then `∑ w n * (x n)²` has finite expectation and is therefore
+   finite for `μG`-almost every `x`. With suitable weights this is a squared Sobolev norm; the
+   statement itself does not refer to a dimension.
+3. For measurable `V ≥ 0` the normalisation `Z = ∫ exp(-V) dμG` satisfies `0 < Z ≤ 1`, the measure
+   `Z⁻¹ exp(-V) μG` is a probability measure, and the sum in 2 is finite almost everywhere for it.
+   `V = 0` is allowed, so nothing is said about the measure being non-Gaussian.
+4. Take three independent sequences: `z₀` (boundary) and `z₊`, `z₋` (two halves with the same law).
+   For bounded measurable `F` and measurable `V₀, Vpos ≥ 0`, the integral of
+   `F(z₀, z₊) F(z₀, z₋) exp(-(V₀(z₀) + Vpos(z₀, z₊) + Vpos(z₀, z₋)))` is nonnegative. The two halves
+   interact only through `z₀`, so the inner integral is a square.
+
+No space-time, lattice action or continuum limit appears. -/
 theorem infinite_dim_mathlib_interacting_gaussian_sobolev_os_measure :
     (∀ (v : ℕ → NNReal),
       MeasureTheory.IsProbabilityMeasure

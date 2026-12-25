@@ -5,17 +5,19 @@ public import Mathlib
 set_option autoImplicit false
 
 /-!
-# Sectorial Bridge: Sub-Ohmic KMS Cancellation, IR Splitting & Comb-Norm Stability
+# Integrals for a power-law bath, and sums of equal errors
 
-Foundational theorems connecting open-quantum-system sub-Ohmic impurity baths to the
-gravitational Herglotz unitarity window `0 < η_h < 2` (`r = 1 - η_h / 2 ∈ (0, 1)`):
-1. `sub_ohmic_kms_l1_cancellation_and_ir_splitting_bound`: β-independent KMS denominator
-   lower bound, exact sub-Ohmic mixed-kernel integral `(1 / (r (1 - r))) t^{1 - r}`,
-   exact IR/UV polaron tail decay `ω_*^{-(1 - r)} / (1 - r) → 0`, and equivalence with
-   the gravitational Herglotz window `0 < η_h < 2`.
-2. `herglotz_comb_norm_vs_l2_amplification_dichotomy`: Uniform-in-`N_step` causal
-   comb-norm telescoping stability versus exponential `2^N` bare `L²` Schmidt error
-   amplification.
+1. `sub_ohmic_kms_l1_cancellation_and_ir_splitting_bound`: the inequality
+   `|e^(βx) - 1| ≤ |e^(β(x - iγ)) - 1|`, the exact value of `∫ ω^(r-1) min(t, 1/ω) dω` for
+   `0 < r < 1`, the tail integral `∫_{ω > ω_*} ω^(r-2) dω`, and the arithmetic equivalence
+   `0 < η < 2 ↔ 0 < 1 - η/2 < 1`.
+2. `herglotz_comb_norm_vs_l2_amplification_dichotomy`: `N` errors of size `C t ε / N` add up to at
+   most `C t ε`, and `2^N ε → ∞`.
+
+No bath, influence functional or norm on process tensors is defined here; the names refer to the
+intended application.
+
+See `docs/WHAT_IS_PROVED.md` for a plain list of every statement.
 -/
 
 @[expose] public section
@@ -24,17 +26,16 @@ namespace CausalSpectralClosures
 
 open Complex Filter Topology MeasureTheory
 
-/-- **Sub-Ohmic KMS `L¹` Cancellation & Exact IR/UV Polaron Splitting Bound:**
-    1. Exact β-independent KMS denominator lower bound: for all `β, x, γ : ℝ`,
-       `|exp(β x) - 1| ≤ ‖exp(β (x - γ I)) - 1‖`.
-    2. Exact sub-Ohmic mixed-kernel integral: for `r ∈ (0, 1)` and `t > 0`,
-       `∫₀^∞ ω^(r - 1) min(t, ω⁻¹) dω` splits exactly at `t⁻¹` into
-       `∫₀^{t⁻¹} t ω^(r - 1) dω + ∫_{t⁻¹}^∞ ω^(r - 2) dω = (1 / (r (1 - r))) t^(1 - r)`.
-    3. Exact IR/UV polaron tail bound: for any cutoff `ω_* > 0`,
-       `∫_{ω > ω_*} ω^(r - 2) dω = ω_*^(-(1 - r)) / (1 - r)`, strictly decreasing in `ω_*`
-       and tending to `0` as `ω_* → +∞`.
-    4. Exact spectral-window equivalence with the gravitational Herglotz window:
-       `(0 < η_h ∧ η_h < 2) ↔ (0 < 1 - η_h / 2 ∧ 1 - η_h / 2 < 1)`. -/
+/-- Four separate statements:
+    1. For real `β, x, γ`, `|exp(β x) - 1| ≤ ‖exp(β (x - γ i)) - 1‖` (reverse triangle inequality).
+    2. For `0 < r < 1` and `t > 0`, `∫₀^∞ ω^(r - 1) min(t, ω⁻¹) dω` splits at `t⁻¹` into two power
+       integrals and equals `(1 / (r (1 - r))) t^(1 - r)`.
+    3. For `ω_* > 0`, `∫_{ω > ω_*} ω^(r - 2) dω = ω_*^(-(1 - r)) / (1 - r)`; this expression is
+       strictly decreasing in `ω_*` and tends to `0`.
+    4. `(0 < η_h ∧ η_h < 2) ↔ (0 < 1 - η_h / 2 ∧ 1 - η_h / 2 < 1)`, which is arithmetic. `η_h` is
+       not related to `r` or to anything else in the statement.
+
+    No bath correlation function and no `L¹` bound on one appears. -/
 theorem sub_ohmic_kms_l1_cancellation_and_ir_splitting_bound
     (β x γ r t ω_star η_h : ℝ)
     (hr : r ∈ Set.Ioo (0 : ℝ) 1) (ht : 0 < t) (hωs : 0 < ω_star) :
@@ -153,14 +154,13 @@ theorem sub_ohmic_kms_l1_cancellation_and_ir_splitting_bound
     constructor <;> intro ⟨h1, h2⟩ <;> constructor <;> linarith
   exact ⟨hkms, ⟨hsplit, hval_sum⟩, ⟨hval_tail ω_star hωs, hstrict_decay, htend_zero⟩, hwin⟩
 
-/-- **Causal Comb-Norm Stability vs. Bare `L²` Schmidt Amplification Dichotomy:**
-    1. Causal comb-norm stability: for any Lipschitz impurity sensitivity `C ≥ 0`, time `t ≥ 0`,
-       comb-norm truncation error `ε_comb ≥ 0`, and step count `N_step ≥ 1`, telescoping
-       `N_step` steps with step error bounded by `(C * t / N_step) * ε_comb` stays bounded by
-       `C * t * ε_comb` uniformly in `N_step`.
-    2. Bare `L²` Schmidt amplification trap: for any target accuracy `ε > 0` and bare `L²`
-       error `ε_L2 > 0`, maintaining `2^N * ε_L2 ≤ ε` forces `ε_L2 ≤ ε / 2^N`, while any fixed
-       `ε_L2 > 0` diverges exponentially (`2^N * ε_L2 → +∞` as `N → ∞`). -/
+/-- Arithmetic about sums and powers of two:
+    1. `N_step` copies of `(C t / N_step) ε_comb` add up to `C t ε_comb`, and numbers `e i` that are
+       at most `(C t / N_step) ε_comb` add up to at most `C t ε_comb`.
+    2. `2^N ε_L2 ≤ ε ↔ ε_L2 ≤ ε / 2^N`, and `2^N ε_L2 → ∞` for `ε_L2 > 0`.
+
+    No comb norm, `L²` norm or decomposition is defined. That the errors of an actual simulation
+    behave in one way or the other is not part of the statement. -/
 theorem herglotz_comb_norm_vs_l2_amplification_dichotomy
     (C t ε_comb ε ε_L2 : ℝ) (N_step : ℕ)
     (hC : 0 ≤ C) (ht : 0 ≤ t) (hεc : 0 ≤ ε_comb)

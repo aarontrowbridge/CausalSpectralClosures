@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "CausalSpectralClosures"
+title: "CausalSpectralClosures: a small Lean 4 library on positive spectral representations"
 message: "If you use this Lean 4 library in your research, please cite it using these metadata."
 type: software
 authors:
@@ -12,16 +12,19 @@ repository-code: "https://github.com/aarontrowbridge/CausalSpectralClosures"
 keywords:
   - "Lean 4"
   - "Mathlib"
+  - "spectral representations"
   - "Herglotz-Nevanlinna functions"
-  - "causal spectral closures"
-  - "Osterwalder-Schrader reflection positivity"
-  - "open quantum systems"
-  - "quantum gravity"
-  - "formal verification"
+  - "positive semidefinite kernels"
+  - "reflection positivity"
+  - "Gaussian measures"
+  - "formal proof"
 abstract: >-
-  Shared Lean 4 / Mathlib foundational library formalizing 26 core theorems
-  of Causal Spectral Closures across open quantum impurity dynamics and
-  4D causal quantum gravity, including Herglotz-Nevanlinna unitarity windows,
-  ghost-free causal pseudomode representations, constructive Banach cone
-  contractions, BQP/complexity dualities, and Osterwalder-Schrader reflection
-  positivity.
+  A small Lean 4 / Mathlib library with 38 lemmas and theorems about positive
+  spectral representations and related inequalities: limits and convergence of
+  spectral integrals, finite positive sums over modes, contractions, positive
+  kernels, Gaussian measures on sequences, and the Hilbert space of a positive
+  semidefinite form. Many theorem names refer to physical applications (open
+  quantum systems, gravity, Yang-Mills theory); the statements themselves are
+  about the functions, matrices and measures that appear in them. The library
+  does not prove results about quantum gravity or the Yang-Mills mass gap. The
+  file docs/WHAT_IS_PROVED.md lists every statement in plain words.
