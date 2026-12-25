@@ -174,6 +174,3 @@ Most serious first.
 - **21**. The gravity models in the name are not defined; the second part is `1 − 4/3 < 0`.
 - **28**. The weights are arbitrary, so "Sobolev" is one possible reading. `V = 0` is allowed, so the
   measure is not shown to be non-Gaussian.
-
-The comments in the Lean files were corrected at the same time. Earlier versions of these comments, and
-of the README, claimed more than the theorems say.
